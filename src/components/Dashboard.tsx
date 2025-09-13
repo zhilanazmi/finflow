@@ -1,5 +1,5 @@
-import React from 'react';
-import { TrendingUp, TrendingDown, CreditCard, ArrowRight, BarChart3, Sparkles, Wallet, HelpCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { TrendingUp, TrendingDown, CreditCard, ArrowRight, BarChart3, Sparkles, Wallet, HelpCircle, Eye, EyeOff } from 'lucide-react';
 import { formatCurrency, getDateRange } from '../utils/dateUtils';
 import { useBudget } from '../hooks/useBudget';
 import { QuickAddButtons } from './QuickAddButtons';
@@ -17,6 +17,7 @@ interface DashboardProps {
 
 const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen }) => {
   const { getReportData, accounts, loading, transactions } = useBudget();
+  const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   
   if (loading) {
     return (
@@ -81,6 +82,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
   const totalBalance = accounts.reduce((sum, account) => sum + account.balance, 0);
   const isNewUser = accounts.length === 0 && transactions.length === 0;
 
+  // Function to format currency with visibility toggle
+  const formatCurrencyWithVisibility = (amount: number): string => {
+    if (!isBalanceVisible) {
+      return '• • • • •';
+    }
+    return formatCurrency(amount);
+  };
+
   const StatCard = ({ 
     title, 
     amount, 
@@ -143,7 +152,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
         <div>
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3 uppercase tracking-wide">{title}</p>
           <p className={`text-3xl sm:text-4xl font-bold tracking-tight ${textClasses[color as keyof typeof textClasses]} dark:text-slate-100`}>
-            {formatCurrency(amount)}
+            {formatCurrencyWithVisibility(amount)}
           </p>
         </div>
       </div>
@@ -187,17 +196,34 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
               <Sparkles className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Saldo Akun</h3>
-              <p className="text-slate-600 dark:text-slate-300">Mulai perjalanan keuangan Anda. Butuh bantuan?</p>
+              <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Dashboard Keuangan</h3>
+              <p className="text-slate-600 dark:text-slate-300">Ringkasan aktivitas keuangan Anda</p>
             </div>
           </div>
-          <button
-            onClick={() => onNavigate?.('help')}
-            className="p-3 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 group"
-            title="Buka Panduan Pengguna"
-          >
-            <HelpCircle className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" />
-          </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => setIsBalanceVisible(!isBalanceVisible)}
+              className={`p-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 group ${
+                isBalanceVisible 
+                  ? 'bg-gradient-to-br from-slate-500 to-slate-600' 
+                  : 'bg-gradient-to-br from-orange-500 to-red-600'
+              }`}
+              title={isBalanceVisible ? 'Sembunyikan Saldo' : 'Tampilkan Saldo'}
+            >
+              {isBalanceVisible ? (
+                <Eye className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" />
+              ) : (
+                <EyeOff className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" />
+              )}
+            </button>
+            <button
+              onClick={() => onNavigate?.('help')}
+              className="p-3 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 group"
+              title="Buka Panduan Pengguna"
+            >
+              <HelpCircle className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-200" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -293,7 +319,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
                   <span className={`font-bold text-lg ${
                     account.balance >= 0 ? 'text-emerald-600' : 'text-red-600'
                   }`}>
-                    {formatCurrency(account.balance)}
+                    {formatCurrencyWithVisibility(account.balance)}
                   </span>
                 </div>
               </div>
@@ -359,7 +385,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
                       transaction.type === 'income' ? 'text-emerald-600' : 
                       transaction.type === 'transfer' ? 'text-purple-600' : 'text-red-600'
                     }`}>
-                      {transaction.type === 'income' ? '+' : transaction.type === 'transfer' ? '' : '-'}{formatCurrency(transaction.amount)}
+                      {isBalanceVisible ? (
+                        `${transaction.type === 'income' ? '+' : transaction.type === 'transfer' ? '' : '-'}${formatCurrency(transaction.amount)}`
+                      ) : (
+                        '• • • • •'
+                      )}
                     </span>
                   </div>
                 </div>
@@ -408,9 +438,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onTransactionFormOpen
                     <span className="font-semibold text-slate-800 dark:text-slate-100 text-lg">{category}</span>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-slate-800 dark:text-slate-100 text-xl">{formatCurrency(amount)}</p>
+                    <p className="font-bold text-slate-800 dark:text-slate-100 text-xl">{formatCurrencyWithVisibility(amount)}</p>
                     <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-                      {((amount / monthData.totalExpenses) * 100).toFixed(1)}%
+                      {isBalanceVisible ? `${((amount / monthData.totalExpenses) * 100).toFixed(1)}%` : '• • •'}
                     </p>
                   </div>
                 </div>
