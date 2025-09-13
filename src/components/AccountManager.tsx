@@ -194,7 +194,7 @@ const AccountManager: React.FC = () => {
             <Wallet className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h2 className="text-4xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Kelola Akun</h2>
+            <h2 className="text-4xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Dompet & Rekening</h2>
             <p className="text-slate-600 dark:text-slate-300 text-lg sm:text-base font-medium">Atur dompet dan rekening Anda</p>
           </div>
         </div>

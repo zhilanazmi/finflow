@@ -30,19 +30,49 @@ interface NavItem {
   badge?: string;
 }
 
+interface MenuSection {
+  title: string;
+  items: NavItem[];
+}
+
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) => {
   const { user, signOut } = useAuth();
   
-  const navItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'from-blue-500 to-indigo-600' },
-    { id: 'accounts', label: 'Kelola Akun', icon: CreditCard, color: 'from-indigo-500 to-purple-600' },
-    { id: 'add', label: 'Tambah Transaksi', icon: Plus, color: 'from-emerald-500 to-green-600' },
-    { id: 'transfer', label: 'Transfer Dana', icon: ArrowRightLeft, color: 'from-purple-500 to-pink-600' },
-    { id: 'transactions', label: 'Riwayat Transaksi', icon: Receipt, color: 'from-pink-500 to-rose-600' },
-    { id: 'reports', label: 'Laporan', icon: BarChart3, color: 'from-orange-500 to-red-600' },
-    { id: 'analytics', label: 'Analitik Cerdas', icon: Brain, color: 'from-indigo-500 to-purple-600' },
-    { id: 'help', label: 'Panduan Pengguna', icon: HelpCircle, color: 'from-cyan-500 to-blue-600', badge: 'NEW' },
-    { id: 'settings', label: 'Pengaturan', icon: Settings, color: 'from-slate-500 to-gray-600' },
+  const menuSections: MenuSection[] = [
+    {
+      title: "Ringkasan",
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'from-blue-500 to-indigo-600' },
+      ]
+    },
+    {
+      title: "Kelola Akun",
+      items: [
+        { id: 'accounts', label: 'Dompet & Rekening', icon: CreditCard, color: 'from-indigo-500 to-purple-600' },
+      ]
+    },
+    {
+      title: "Transaksi",
+      items: [
+        { id: 'add', label: 'Tambah Transaksi', icon: Plus, color: 'from-emerald-500 to-green-600' },
+        { id: 'transfer', label: 'Transfer Dana', icon: ArrowRightLeft, color: 'from-purple-500 to-pink-600' },
+        { id: 'transactions', label: 'Riwayat Transaksi', icon: Receipt, color: 'from-pink-500 to-rose-600' },
+      ]
+    },
+    {
+      title: "Analisis",
+      items: [
+        { id: 'reports', label: 'Laporan', icon: BarChart3, color: 'from-orange-500 to-red-600' },
+        { id: 'analytics', label: 'Analitik Cerdas', icon: Brain, color: 'from-indigo-500 to-purple-600' },
+      ]
+    },
+    {
+      title: "Bantuan & Pengaturan",
+      items: [
+        { id: 'help', label: 'Panduan Pengguna', icon: HelpCircle, color: 'from-cyan-500 to-blue-600', badge: 'NEW' },
+        { id: 'settings', label: 'Pengaturan', icon: Settings, color: 'from-slate-500 to-gray-600' },
+      ]
+    }
   ];
 
   return (
@@ -92,45 +122,61 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
       </div>
 
       {/* Navigation - This is the main scrollable area */}
-      <nav className="flex-1 p-3 sm:p-4 lg:p-6 space-y-2 sm:space-y-3 overflow-y-auto min-h-0">
-        {navItems.map((item, index) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          
-          return (
-            <button
-              key={item.id}
-              onClick={() => onTabChange(item.id)}
-              className={`w-full flex items-center space-x-3 sm:space-x-4 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl text-left transition-all duration-300 focus-ring button-press group ${
-                isActive 
-                  ? 'bg-gradient-to-r from-emerald-500/10 to-blue-500/10 dark:from-emerald-500/20 dark:to-blue-500/20 text-slate-800 dark:text-slate-200 shadow-lg border border-emerald-200/50 dark:border-emerald-500/30 backdrop-blur-sm' 
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/40 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent hover:border-white/30 dark:hover:border-slate-600/30'
-              }`}
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              <div className={`p-1.5 sm:p-2 rounded-xl transition-all duration-300 ${
-                isActive 
-                  ? `bg-gradient-to-br ${item.color} shadow-lg` 
-                  : 'bg-slate-100 dark:bg-slate-700 group-hover:bg-white dark:group-hover:bg-slate-600'
-              }`}>
-                <Icon className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-300 ${
-                  isActive ? 'text-white' : 'text-slate-600 dark:text-slate-300 group-hover:text-slate-700 dark:group-hover:text-slate-200'
-                }`} />
-              </div>
-              <div className="flex items-center space-x-2 flex-1">
-                <span className="font-semibold text-sm sm:text-lg">{item.label}</span>
-                {item.badge && (
-                  <span className="px-2 py-1 bg-gradient-to-r from-red-500 to-pink-600 text-white text-xs font-bold rounded-full pulse-ring">
-                    {item.badge}
-                  </span>
-                )}
-              </div>
-              {isActive && (
-                <div className="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-400 to-blue-500 pulse-ring" />
-              )}
-            </button>
-          );
-        })}
+      <nav className="flex-1 p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-5 overflow-y-auto min-h-0">
+        {menuSections.map((section, sectionIndex) => (
+          <div key={section.title} className="space-y-2">
+            {/* Section Header */}
+            <div className="px-2 sm:px-3 py-1">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {section.title}
+              </h3>
+              <div className="mt-1 h-px bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-600 dark:to-transparent" />
+            </div>
+            
+            {/* Section Items */}
+            <div className="space-y-1 sm:space-y-2">
+              {section.items.map((item, itemIndex) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                const globalIndex = sectionIndex * 10 + itemIndex; // For animation delay
+                
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onTabChange(item.id)}
+                    className={`w-full flex items-center space-x-3 sm:space-x-4 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl text-left transition-all duration-300 focus-ring button-press group ${
+                      isActive 
+                        ? 'bg-gradient-to-r from-emerald-500/10 to-blue-500/10 dark:from-emerald-500/20 dark:to-blue-500/20 text-slate-800 dark:text-slate-200 shadow-lg border border-emerald-200/50 dark:border-emerald-500/30 backdrop-blur-sm' 
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/40 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent hover:border-white/30 dark:hover:border-slate-600/30'
+                    }`}
+                    style={{ animationDelay: `${globalIndex * 50}ms` }}
+                  >
+                    <div className={`p-1.5 sm:p-2 rounded-xl transition-all duration-300 ${
+                      isActive 
+                        ? `bg-gradient-to-br ${item.color} shadow-lg` 
+                        : 'bg-slate-100 dark:bg-slate-700 group-hover:bg-white dark:group-hover:bg-slate-600'
+                    }`}>
+                      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-300 ${
+                        isActive ? 'text-white' : 'text-slate-600 dark:text-slate-300 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                      }`} />
+                    </div>
+                    <div className="flex items-center space-x-2 flex-1">
+                      <span className="font-semibold text-sm sm:text-lg">{item.label}</span>
+                      {item.badge && (
+                        <span className="px-2 py-1 bg-gradient-to-r from-red-500 to-pink-600 text-white text-xs font-bold rounded-full pulse-ring">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    {isActive && (
+                      <div className="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-400 to-blue-500 pulse-ring" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Bottom section - Compact on mobile */}

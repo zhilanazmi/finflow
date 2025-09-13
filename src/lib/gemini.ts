@@ -16,7 +16,7 @@ const appContext = `
 
 ## Fitur Utama Aplikasi
 1. Dashboard - Menampilkan ringkasan keuangan, saldo total, pemasukan/pengeluaran bulan ini, dan tren keuangan
-2. Kelola Akun - Mengelola berbagai jenis akun keuangan (bank, tunai, e-wallet, dll)
+2. Dompet & Rekening - Mengelola berbagai jenis akun keuangan (bank, tunai, e-wallet, dll)
 3. Tambah Transaksi - Mencatat pemasukan dan pengeluaran dengan kategori
 4. Transfer Dana - Memindahkan dana antar akun yang berbeda
 5. Riwayat Transaksi - Melihat, mencari, dan memfilter riwayat transaksi

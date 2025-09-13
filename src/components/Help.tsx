@@ -36,7 +36,7 @@ const Help: React.FC = () => {
                     <li>• <strong>Bank Utama</strong> - untuk rekening bank</li>
                     <li>• <strong>Dompet Digital</strong> - untuk e-wallet (GoPay, OVO, dll)</li>
                   </ul>
-                  <p className="text-slate-700 mt-2">Anda bisa mengubah nama, warna, dan menambah akun lain di menu <strong>"Kelola Akun"</strong>.</p>
+                  <p className="text-slate-700 mt-2">Anda bisa mengubah nama, warna, dan menambah akun lain di menu <strong>"Dompet & Rekening"</strong>.</p>
                 </div>
               </div>
 
@@ -88,7 +88,7 @@ const Help: React.FC = () => {
                   <h5 className="font-bold text-slate-800">Kustomisasi (Opsional)</h5>
                   <p className="text-slate-700 mb-2">Sesuaikan aplikasi dengan kebutuhan Anda:</p>
                   <ul className="text-slate-600 text-sm space-y-1 ml-4">
-                    <li>• <strong>Kelola Akun:</strong> Tambah akun baru (kartu kredit, investasi, dll)</li>
+                    <li>• <strong>Dompet & Rekening:</strong> Tambah akun baru (kartu kredit, investasi, dll)</li>
                     <li>• <strong>Pengaturan:</strong> Buat kategori kustom sesuai kebutuhan</li>
                     <li>• <strong>Warna & Ikon:</strong> Personalisasi tampilan akun dan kategori</li>
                   </ul>
@@ -277,7 +277,7 @@ const Help: React.FC = () => {
           <div>
             <h4 className="text-lg font-bold text-slate-800 mb-3">🏦 Menambah Akun Baru:</h4>
             <ol className="list-decimal list-inside space-y-2 text-slate-700">
-              <li>Buka halaman <strong>"Kelola Akun"</strong> dari sidebar</li>
+              <li>Buka halaman <strong>"Dompet & Rekening"</strong> dari sidebar</li>
               <li>Klik tombol <strong>"Tambah Akun Baru"</strong></li>
               <li>Isi informasi akun:
                 <ul className="ml-6 mt-2 space-y-1">
