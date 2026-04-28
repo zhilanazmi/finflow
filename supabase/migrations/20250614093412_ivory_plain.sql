@@ -45,26 +45,26 @@ CREATE POLICY "Users can manage their own categories"
 
 -- Insert default expense categories
 INSERT INTO categories (name, icon, color, type, is_custom) VALUES
-  ('Transport', 'Car', '#3B82F6', 'expense', false),
-  ('Food & Drink', 'Coffee', '#F59E0B', 'expense', false),
-  ('Snacks', 'Cookie', '#EC4899', 'expense', false),
-  ('Groceries', 'ShoppingCart', '#10B981', 'expense', false),
-  ('Bills', 'FileText', '#EF4444', 'expense', false),
-  ('Rent/Mortgage', 'Home', '#8B5CF6', 'expense', false),
-  ('Entertainment', 'Film', '#F97316', 'expense', false),
-  ('Shopping', 'Bag', '#06B6D4', 'expense', false),
-  ('Education', 'BookOpen', '#84CC16', 'expense', false),
-  ('Health', 'Heart', '#EF4444', 'expense', false),
-  ('Savings', 'PiggyBank', '#22C55E', 'expense', false),
-  ('Others', 'MoreHorizontal', '#6B7280', 'expense', false);
+  ('Transportasi', 'Car', '#3B82F6', 'expense', false),
+  ('Makan & Minum', 'Coffee', '#F59E0B', 'expense', false),
+  ('Jajan', 'Cookie', '#EC4899', 'expense', false),
+  ('Belanja Harian', 'ShoppingCart', '#10B981', 'expense', false),
+  ('Tagihan', 'FileText', '#EF4444', 'expense', false),
+  ('Tempat Tinggal', 'Home', '#8B5CF6', 'expense', false),
+  ('Hiburan', 'Film', '#F97316', 'expense', false),
+  ('Belanja Pribadi', 'Bag', '#06B6D4', 'expense', false),
+  ('Pendidikan', 'BookOpen', '#84CC16', 'expense', false),
+  ('Kesehatan', 'Heart', '#EF4444', 'expense', false),
+  ('Tabungan', 'PiggyBank', '#22C55E', 'expense', false),
+  ('Lain-lain', 'MoreHorizontal', '#6B7280', 'expense', false);
 
 -- Insert default income categories
 INSERT INTO categories (name, icon, color, type, is_custom) VALUES
-  ('Salary', 'Briefcase', '#10B981', 'income', false),
+  ('Gaji', 'Briefcase', '#10B981', 'income', false),
   ('Freelance', 'Laptop', '#3B82F6', 'income', false),
-  ('Business', 'Building', '#8B5CF6', 'income', false),
-  ('Investment', 'TrendingUp', '#F59E0B', 'income', false),
-  ('Other Income', 'Plus', '#6B7280', 'income', false);
+  ('Usaha', 'Building', '#8B5CF6', 'income', false),
+  ('Bonus', 'TrendingUp', '#F59E0B', 'income', false),
+  ('Pemasukan Lainnya', 'Plus', '#6B7280', 'income', false);
 
 -- Create index for better performance
 CREATE INDEX IF NOT EXISTS categories_user_id_idx ON categories(user_id);

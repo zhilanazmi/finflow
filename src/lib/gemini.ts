@@ -39,8 +39,8 @@ const appContext = `
 5. Monitoring - Melihat dashboard, laporan, dan analitik untuk memantau keuangan
 
 ## Kategori Default
-- Pengeluaran: Transport, Food & Drink, Snacks, Groceries, Bills, Rent/Mortgage, Entertainment, Shopping, Education, Health, Savings, Others
-- Pemasukan: Salary, Freelance, Business, Investment, Other Income
+- Pengeluaran: Transportasi, Makan & Minum, Jajan, Belanja Harian, Tagihan, Tempat Tinggal, Hiburan, Belanja Pribadi, Pendidikan, Kesehatan, Tabungan, Lain-lain
+- Pemasukan: Gaji, Freelance, Usaha, Bonus, Pemasukan Lainnya
 
 ## Tips Penggunaan
 - Catat transaksi secara konsisten dan segera setelah terjadi

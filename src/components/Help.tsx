@@ -337,11 +337,11 @@ const Help: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <h5 className="font-semibold text-red-600 mb-2">Pengeluaran:</h5>
-                <p className="text-sm text-slate-600">Transport, Food & Drink, Snacks, Groceries, Bills, Rent/Mortgage, Entertainment, Shopping, Education, Health, Savings, Others</p>
+                <p className="text-sm text-slate-600">Transportasi, Makan & Minum, Jajan, Belanja Harian, Tagihan, Tempat Tinggal, Hiburan, Belanja Pribadi, Pendidikan, Kesehatan, Tabungan, Lain-lain</p>
               </div>
               <div>
                 <h5 className="font-semibold text-green-600 mb-2">Pemasukan:</h5>
-                <p className="text-sm text-slate-600">Salary, Freelance, Business, Investment, Other Income</p>
+                <p className="text-sm text-slate-600">Gaji, Freelance, Usaha, Bonus, Pemasukan Lainnya</p>
               </div>
             </div>
           </div>
@@ -578,11 +578,11 @@ const Help: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-3 bg-red-50 rounded-xl">
                 <h5 className="font-semibold text-red-600 mb-2">Pengeluaran:</h5>
-                <p className="text-red-700 text-sm">Transport, Food & Drink, Snacks, Groceries, Bills, Rent/Mortgage, Entertainment, Shopping, Education, Health, Savings, Others</p>
+                <p className="text-red-700 text-sm">Transportasi, Makan & Minum, Jajan, Belanja Harian, Tagihan, Tempat Tinggal, Hiburan, Belanja Pribadi, Pendidikan, Kesehatan, Tabungan, Lain-lain</p>
               </div>
               <div className="p-3 bg-green-50 rounded-xl">
                 <h5 className="font-semibold text-green-600 mb-2">Pemasukan:</h5>
-                <p className="text-green-700 text-sm">Salary, Freelance, Business, Investment, Other Income</p>
+                <p className="text-green-700 text-sm">Gaji, Freelance, Usaha, Bonus, Pemasukan Lainnya</p>
               </div>
             </div>
           </div>
