@@ -17,12 +17,14 @@ import Settings from './components/Settings';
 import Toast from './components/Toast';
 import Auth from './components/Auth';
 import ChatBot from './components/ChatBot';
+import FloatingActionMenu from './components/FloatingActionMenu';
 import { useBudget } from './hooks/useBudget';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [transactionInitialType, setTransactionInitialType] = useState<'income' | 'expense' | undefined>(undefined);
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
   
@@ -35,7 +37,22 @@ function AppContent() {
 
   // Close sidebar when tab changes on mobile
   const handleTabChange = (tab: string) => {
+    if (tab !== 'add') {
+      setTransactionInitialType(undefined);
+    }
     setActiveTab(tab);
+    setSidebarOpen(false);
+  };
+
+  const handleOpenTransactionForm = (type: 'income' | 'expense') => {
+    setTransactionInitialType(type);
+    setActiveTab('add');
+    setSidebarOpen(false);
+  };
+
+  const handleOpenTransferForm = () => {
+    setTransactionInitialType(undefined);
+    setActiveTab('transfer');
     setSidebarOpen(false);
   };
 
@@ -68,7 +85,7 @@ function AppContent() {
     const contentMap = {
       dashboard: <Dashboard onNavigate={handleTabChange} />,
       accounts: <AccountManager />,
-      add: <TransactionForm onNavigate={handleTabChange} />,
+      add: <TransactionForm onNavigate={handleTabChange} initialType={transactionInitialType} />,
       transfer: <TransferForm />,
       transactions: <TransactionList />,
       reports: <Reports />,
@@ -159,6 +176,13 @@ function AppContent() {
       </div>
 
       {/* Floating ChatBot */}
+      {user && (
+        <FloatingActionMenu
+          onAddExpense={() => handleOpenTransactionForm('expense')}
+          onAddIncome={() => handleOpenTransactionForm('income')}
+          onTransfer={handleOpenTransferForm}
+        />
+      )}
       {user && <ChatBot position="floating" />}
 
 

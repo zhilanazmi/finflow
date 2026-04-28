@@ -7,7 +7,7 @@ export const genAI = new GoogleGenerativeAI(geminiApiKey);
 
 // Fungsi untuk mendapatkan model Gemini
 export const getGeminiModel = () => {
-  return genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  return genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
 };
 
 // Konteks aplikasi yang detail untuk memberikan pemahaman mendalam tentang aplikasi

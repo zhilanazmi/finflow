@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Minus, Calendar, Tag, FileText, Wallet, DollarSign, HelpCircle } from 'lucide-react';
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
@@ -7,6 +7,7 @@ import { formatCurrency, formatNumberWithDots, parseFormattedNumber, getTodayDat
 
 interface TransactionFormProps {
   onNavigate?: (tab: string) => void;
+  initialType?: 'income' | 'expense';
   initialTemplate?: {
     type: 'income' | 'expense';
     amount?: number;
@@ -16,7 +17,7 @@ interface TransactionFormProps {
   };
 }
 
-const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTemplate }) => {
+const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialType = 'expense', initialTemplate }) => {
   const { addTransaction, categories, incomeCategories, accounts } = useBudget();
   const { showToast } = useToast();
   
@@ -33,7 +34,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTe
       };
     }
     return {
-      type: 'expense' as 'income' | 'expense',
+      type: initialType,
       amount: '',
       category: '',
       description: '',
@@ -47,6 +48,31 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTe
     initialTemplate?.amount ? formatNumberWithDots(initialTemplate.amount.toString()) : ''
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (initialTemplate) {
+      setFormData({
+        type: initialTemplate.type,
+        amount: initialTemplate.amount ? initialTemplate.amount.toString() : '',
+        category: initialTemplate.category,
+        description: initialTemplate.description,
+        date: new Date().toISOString().split('T')[0],
+        accountId: initialTemplate.accountId || '',
+      });
+      setDisplayAmount(initialTemplate.amount ? formatNumberWithDots(initialTemplate.amount.toString()) : '');
+      return;
+    }
+
+    setFormData({
+      type: initialType,
+      amount: '',
+      category: '',
+      description: '',
+      date: new Date().toISOString().split('T')[0],
+      accountId: '',
+    });
+    setDisplayAmount('');
+  }, [initialTemplate, initialType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +120,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTe
       
       // Reset form
       setFormData({
-        type: 'expense',
+        type: initialType,
         amount: '',
         category: '',
         description: '',
