@@ -75,6 +75,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
     }
   ];
 
+  const activeSectionTitle = menuSections.find((section) =>
+    section.items.some((item) => item.id === activeTab)
+  )?.title;
+
   return (
     <div className="w-80 sm:w-72 glass-effect dark:glass-effect-dark shadow-2xl lg:shadow-xl border-r border-white/20 dark:border-slate-700/50 flex flex-col h-full">
       {/* Header - Reduced padding on mobile */}
@@ -122,19 +126,34 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
       </div>
 
       {/* Navigation - This is the main scrollable area */}
-      <nav className="flex-1 p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-5 overflow-y-auto min-h-0">
+      <nav className="flex-1 p-3 sm:p-4 lg:p-6 overflow-y-auto min-h-0">
         {menuSections.map((section, sectionIndex) => (
-          <div key={section.title} className="space-y-2">
+          <div
+            key={section.title}
+            className={`py-3 first:pt-0 last:pb-0 ${
+              sectionIndex !== menuSections.length - 1
+                ? 'border-b border-slate-200/70 dark:border-slate-700/60'
+                : ''
+            }`}
+          >
             {/* Section Header */}
-            <div className="px-2 sm:px-3 py-1">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="px-2 sm:px-3 pb-3">
+              <h3 className={`text-[11px] sm:text-xs font-bold uppercase tracking-[0.24em] ${
+                activeSectionTitle === section.title
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}>
                 {section.title}
               </h3>
-              <div className="mt-1 h-px bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-600 dark:to-transparent" />
+              <div className={`mt-2 h-px bg-gradient-to-r ${
+                activeSectionTitle === section.title
+                  ? 'from-emerald-300 via-blue-200 to-transparent dark:from-emerald-500/70 dark:via-blue-400/40 dark:to-transparent'
+                  : 'from-slate-200 to-transparent dark:from-slate-600 dark:to-transparent'
+              }`} />
             </div>
             
             {/* Section Items */}
-            <div className="space-y-1 sm:space-y-2">
+            <div className="space-y-2">
               {section.items.map((item, itemIndex) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -144,14 +163,15 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
                   <button
                     key={item.id}
                     onClick={() => onTabChange(item.id)}
-                    className={`w-full flex items-center space-x-3 sm:space-x-4 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl text-left transition-all duration-300 focus-ring button-press group ${
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl text-left transition-all duration-300 focus-ring button-press group ${
                       isActive 
-                        ? 'bg-gradient-to-r from-emerald-500/10 to-blue-500/10 dark:from-emerald-500/20 dark:to-blue-500/20 text-slate-800 dark:text-slate-200 shadow-lg border border-emerald-200/50 dark:border-emerald-500/30 backdrop-blur-sm' 
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/40 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent hover:border-white/30 dark:hover:border-slate-600/30'
+                        ? 'bg-gradient-to-r from-emerald-500/12 via-blue-500/10 to-cyan-500/5 dark:from-emerald-500/20 dark:via-blue-500/16 dark:to-cyan-500/10 text-slate-800 dark:text-slate-100 shadow-lg border border-emerald-200/70 dark:border-emerald-500/30 backdrop-blur-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/40 hover:text-slate-800 dark:hover:text-slate-100 border border-transparent hover:border-white/40 dark:hover:border-slate-600/40'
                     }`}
                     style={{ animationDelay: `${globalIndex * 50}ms` }}
                   >
-                    <div className={`p-1.5 sm:p-2 rounded-xl transition-all duration-300 ${
+                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
                       isActive 
                         ? `bg-gradient-to-br ${item.color} shadow-lg` 
                         : 'bg-slate-100 dark:bg-slate-700 group-hover:bg-white dark:group-hover:bg-slate-600'
@@ -160,16 +180,22 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
                         isActive ? 'text-white' : 'text-slate-600 dark:text-slate-300 group-hover:text-slate-700 dark:group-hover:text-slate-200'
                       }`} />
                     </div>
-                    <div className="flex items-center space-x-2 flex-1">
-                      <span className="font-semibold text-sm sm:text-lg">{item.label}</span>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className="flex-1 text-sm font-semibold leading-5 sm:text-base">{item.label}</span>
                       {item.badge && (
-                        <span className="px-2 py-1 bg-gradient-to-r from-red-500 to-pink-600 text-white text-xs font-bold rounded-full pulse-ring">
+                        <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] ${
+                          isActive
+                            ? 'bg-white/80 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-200'
+                            : 'bg-gradient-to-r from-red-500 to-pink-600 text-white pulse-ring'
+                        }`}>
                           {item.badge}
                         </span>
                       )}
                     </div>
                     {isActive && (
-                      <div className="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-400 to-blue-500 pulse-ring" />
+                      <div className="flex shrink-0 items-center">
+                        <div className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-blue-500 shadow-[0_0_0_4px_rgba(16,185,129,0.16)]" />
+                      </div>
                     )}
                   </button>
                 );

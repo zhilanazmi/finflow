@@ -4,7 +4,6 @@ import { useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { QuickActionProvider } from './contexts/QuickActionContext';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import AccountManager from './components/AccountManager';
@@ -15,7 +14,6 @@ import Reports from './components/Reports';
 import Analytics from './components/Analytics';
 import Help from './components/Help';
 import Settings from './components/Settings';
-import { QuickActionButton } from './components/QuickActionButton';
 import Toast from './components/Toast';
 import Auth from './components/Auth';
 import ChatBot from './components/ChatBot';
@@ -25,13 +23,6 @@ import { initFinanceDataProvider } from './lib/financeDataProvider';
 function AppContent() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [transactionTemplate, setTransactionTemplate] = useState<{
-    type: 'income' | 'expense';
-    amount?: number;
-    category: string;
-    description: string;
-    accountId?: string;
-  } | null>(null);
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
   
@@ -46,35 +37,6 @@ function AppContent() {
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     setSidebarOpen(false);
-  };
-
-  // Handle opening transaction form with template
-  const handleTransactionFormOpen = (_type?: 'income' | 'expense', template?: {
-    type: 'income' | 'expense';
-    amount?: number;
-    category: string;
-    description: string;
-    accountId?: string;
-  }) => {
-    if (template) {
-      setTransactionTemplate(template);
-    } else {
-      setTransactionTemplate(null);
-    }
-    setActiveTab('add');
-  };
-
-  // Handle opening transfer form
-  const handleTransferFormOpen = () => {
-    setActiveTab('transfer');
-  };
-
-  // Clear template when leaving add form
-  const handleTabChangeWithCleanup = (tab: string) => {
-    if (tab !== 'add') {
-      setTransactionTemplate(null);
-    }
-    handleTabChange(tab);
   };
 
   // Close sidebar on escape key
@@ -104,9 +66,9 @@ function AppContent() {
 
   const renderContent = () => {
     const contentMap = {
-      dashboard: <Dashboard onNavigate={handleTabChangeWithCleanup} onTransactionFormOpen={handleTransactionFormOpen} />,
+      dashboard: <Dashboard onNavigate={handleTabChange} />,
       accounts: <AccountManager />,
-      add: <TransactionForm onNavigate={handleTabChangeWithCleanup} initialTemplate={transactionTemplate || undefined} />,
+      add: <TransactionForm onNavigate={handleTabChange} />,
       transfer: <TransferForm />,
       transactions: <TransactionList />,
       reports: <Reports />,
@@ -115,7 +77,7 @@ function AppContent() {
       settings: <Settings />,
     };
     
-    return contentMap[activeTab as keyof typeof contentMap] || <Dashboard onNavigate={handleTabChangeWithCleanup} onTransactionFormOpen={handleTransactionFormOpen} />;
+    return contentMap[activeTab as keyof typeof contentMap] || <Dashboard onNavigate={handleTabChange} />;
   };
 
   // Show loading screen
@@ -196,12 +158,6 @@ function AppContent() {
         </div>
       </div>
 
-      {/* Quick Action Floating Button */}
-      <QuickActionButton 
-        onTransactionFormOpen={handleTransactionFormOpen}
-        onTransferFormOpen={handleTransferFormOpen}
-      />
-
       {/* Floating ChatBot */}
       {user && <ChatBot position="floating" />}
 
@@ -226,9 +182,7 @@ function App() {
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <QuickActionProvider>
-            <AppContent />
-          </QuickActionProvider>
+          <AppContent />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
