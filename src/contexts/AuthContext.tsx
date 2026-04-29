@@ -60,15 +60,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
       
       if (error) {
-        showToast(error.message, 'error');
+        // Use generic message to prevent user enumeration
+        showToast('Pendaftaran gagal. Silakan periksa data Anda.', 'error');
       } else {
-        showToast('Account created successfully! Please check your email to verify your account.', 'success');
+        showToast('Selamat datang di FinFlow.', 'success');
       }
       
       return { error };
     } catch (error) {
       const authError = error as AuthError;
-      showToast('An unexpected error occurred', 'error');
+      showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
       return { error: authError };
     }
   };
@@ -81,15 +82,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
       
       if (error) {
-        showToast(error.message, 'error');
+        // Generic error message to prevent user enumeration
+        showToast('Email atau password salah.', 'error');
       } else {
-        showToast('Welcome back!', 'success');
+        showToast('Selamat datang kembali!', 'success');
       }
       
       return { error };
     } catch (error) {
       const authError = error as AuthError;
-      showToast('An unexpected error occurred', 'error');
+      showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
       return { error: authError };
     }
   };
@@ -98,12 +100,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) {
-        showToast(error.message, 'error');
+        showToast('Gagal keluar. Silakan coba lagi.', 'error');
       } else {
-        showToast('Signed out successfully', 'success');
+        showToast('Berhasil keluar. Sampai jumpa!', 'success');
       }
     } catch (error) {
-      showToast('An unexpected error occurred', 'error');
+      showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
     }
   };
 
