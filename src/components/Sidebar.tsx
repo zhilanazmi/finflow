@@ -220,14 +220,6 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
           </button>
         </div>
 
-        {/* Theme Toggle - Compact layout for mobile */}
-        <div className="p-3 sm:p-4 lg:p-6 border-t border-white/20 dark:border-slate-700/50">
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">Tema</span>
-            <ThemeToggle />
-          </div>
-        </div>
-
         {/* Footer - Compact on mobile */}
         <div className="p-3 sm:p-4 lg:p-6 border-t border-white/20 dark:border-slate-700/50">
           <div className="text-center">

@@ -348,7 +348,13 @@ const Analytics: React.FC = () => {
           <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl shadow-lg">
             <AlertTriangle className="w-6 h-6 text-white" />
           </div>
-          <h3 className="text-2xl font-bold text-slate-800">Deteksi Pola Pengeluaran Tidak Biasa</h3>
+          <div className="space-y-1">
+            <h3 className="text-2xl font-bold text-slate-800">Deteksi Pola Pengeluaran Tidak Biasa</h3>
+            <p className="text-slate-500 text-sm max-w-2xl leading-relaxed">
+              Kami memantau riwayat pengeluaran Anda untuk mendeteksi pengeluaran yang jumlahnya jauh lebih tinggi atau tidak wajar dari biasanya. 
+              Fitur ini akan muncul otomatis setelah Anda mencatat minimal 5 transaksi di kategori yang sama agar sistem bisa membedakan mana pola pengeluaran normal Anda.
+            </p>
+          </div>
         </div>
 
         {anomalies.length === 0 ? (

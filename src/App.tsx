@@ -4,6 +4,7 @@ import { useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import ThemeToggle from './components/ThemeToggle';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import AccountManager from './components/AccountManager';
@@ -109,6 +110,8 @@ function AppContent() {
     );
   }
 
+
+
   // Show auth screen if not authenticated
   if (!user) {
     return <Auth />;
@@ -154,13 +157,16 @@ function AppContent() {
               <h1 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-blue-600 dark:from-emerald-400 dark:to-blue-400 bg-clip-text text-transparent">
                 FinFlow
               </h1>
-              <button
-                onClick={signOut}
-                className="p-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-ring transition-all duration-200 button-press"
-                aria-label="Sign out"
-              >
-                <LogOut className="w-6 h-6" />
-              </button>
+              <div className="flex items-center space-x-1">
+                <ThemeToggle />
+                <button
+                  onClick={signOut}
+                  className="p-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-ring transition-all duration-200 button-press"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-6 h-6" />
+                </button>
+              </div>
             </div>
           </header>
 
