@@ -419,35 +419,47 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="rounded-[1.75rem] border border-white/35 bg-white/50 p-4 sm:p-5 shadow-[0_18px_50px_-34px_rgba(15,23,42,0.5)] dark:border-slate-700/40 dark:bg-slate-900/20">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col rounded-[1.75rem] border border-white/40 bg-white/60 p-5 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-md dark:border-slate-700/50 dark:bg-slate-900/40 xl:justify-between">
+            <div className="mb-5">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-600 dark:text-slate-300">
                   Ringkasan Cepat
                 </p>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Tiga sinyal utama untuk membaca kondisi bulan ini
-                </p>
               </div>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                Tiga metrik utama bulan ini
+              </p>
             </div>
 
-            <div className="grid gap-3">
+            <div className="flex flex-col gap-3 lg:gap-4">
               {heroInsightCards.map((card) => (
                 <div
                   key={card.title}
-                  className="rounded-3xl border border-white/60 bg-white/80 p-4 sm:p-5 dark:border-slate-700/60 dark:bg-slate-800/70"
+                  className="group relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_20px_rgb(0,0,0,0.04)] dark:border-slate-600/50 dark:bg-slate-800/80"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-slate-500 dark:text-slate-400">
-                    {card.title}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <p className={`text-xl sm:text-2xl font-bold ${card.valueClass}`}>
-                      {card.value}
-                    </p>
+                  {/* Decorative background accent based on tone */}
+                  <div className={`absolute -right-6 -top-6 z-0 h-24 w-24 rounded-full opacity-20 blur-2xl transition-all duration-300 group-hover:scale-150 group-hover:opacity-30 ${card.toneClass.split(' ')[0]}`} />
+                  
+                  <div className="relative z-10 flex items-start gap-3">
+                    <div className={`mt-0.5 h-full w-1 shrink-0 self-stretch rounded-full ${card.toneClass.split(' ')[0]}`} />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                          {card.title}
+                        </p>
+                        <div className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${card.toneClass}`}>
+                          {card.title.split(' ')[0]}
+                        </div>
+                      </div>
+                      <p className={`text-xl font-extrabold tracking-tight ${card.valueClass}`}>
+                        {card.value}
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400">
+                        {card.detail}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {card.detail}
-                  </p>
                 </div>
               ))}
             </div>
@@ -461,9 +473,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
               Ringkasan Angka Utama
             </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            {/* <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               Kontrol ini akan menampilkan atau menyamarkan nominal pada seluruh kartu KPI.
-            </p>
+            </p> */}
           </div>
           <button
             onClick={() => setIsBalanceVisible(!isBalanceVisible)}
