@@ -6,6 +6,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ThemeToggle from './components/ThemeToggle';
 import Sidebar from './components/Sidebar';
+import PWAInstallButton from './components/PWAInstallButton';
 import Dashboard from './components/Dashboard';
 import AccountManager from './components/AccountManager';
 import TransactionForm from './components/TransactionForm';
@@ -158,6 +159,7 @@ function AppContent() {
                 FinFlow
               </h1>
               <div className="flex items-center space-x-1">
+                <PWAInstallButton variant="header" />
                 <ThemeToggle />
                 <button
                   onClick={signOut}
