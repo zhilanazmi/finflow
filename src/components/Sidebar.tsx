@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import ThemeToggle from './ThemeToggle';
+import PWAInstallButton from './PWAInstallButton';
 
 interface SidebarProps {
   activeTab: string;
@@ -210,6 +211,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
 
       {/* Bottom section - Compact on mobile */}
       <div className="flex-shrink-0">
+        <PWAInstallButton variant="sidebar" />
+
         {/* Sign Out Button */}
         <div className="p-3 sm:p-4 lg:p-6 border-t border-white/20 dark:border-slate-700/50">
           <button
