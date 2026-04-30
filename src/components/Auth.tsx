@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { LogIn, UserPlus, Mail, Lock, Eye, EyeOff, Wallet, Check, X, Shield, AlertTriangle, Clock } from 'lucide-react';
+import { LogIn, UserPlus, Mail, Lock, Eye, EyeOff, Check, X, Shield, AlertTriangle, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 // Rate limiter for brute force protection
@@ -251,9 +251,13 @@ const Auth: React.FC = () => {
         {/* Header */}
         <div className="text-center mb-8 fade-in">
           <div className="flex items-center justify-center space-x-4 mb-6">
-            <div className="p-4 bg-gradient-to-br from-emerald-500 to-blue-600 rounded-3xl shadow-xl relative overflow-hidden">
-              <Wallet className="w-12 h-12 text-white relative z-10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
+            <div className="p-4 bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl shadow-xl backdrop-blur-sm relative overflow-hidden">
+              <img
+                src="/FinFlowBawah-removebg.png"
+                alt="FinFlow"
+                className="w-12 h-12 object-contain relative z-10"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/80 via-transparent to-blue-50/80 dark:from-emerald-500/10 dark:via-transparent dark:to-blue-500/10" />
             </div>
           </div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-blue-600 dark:from-emerald-400 dark:to-blue-400 bg-clip-text text-transparent mb-2">

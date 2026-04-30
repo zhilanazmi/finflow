@@ -5,7 +5,6 @@ import {
   Receipt, 
   BarChart3, 
   Settings,
-  Wallet,
   X,
   LogOut,
   ArrowRightLeft,
@@ -85,9 +84,13 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
       <div className="p-4 sm:p-6 lg:p-8 border-b border-white/20 dark:border-slate-700/50 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3 sm:space-x-4">
-            <div className="p-2 sm:p-3 bg-gradient-to-br from-emerald-500 to-blue-600 rounded-2xl shadow-lg relative overflow-hidden">
-              <Wallet className="w-6 h-6 sm:w-8 sm:h-8 text-white relative z-10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
+            <div className="p-2 sm:p-3 bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-lg backdrop-blur-sm relative overflow-hidden">
+              <img
+                src="/FinFlowBawah-removebg.png"
+                alt="FinFlow"
+                className="w-6 h-6 sm:w-8 sm:h-8 object-contain relative z-10"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/80 via-transparent to-blue-50/80 dark:from-emerald-500/10 dark:via-transparent dark:to-blue-500/10" />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-emerald-600 to-blue-600 dark:from-emerald-400 dark:to-blue-400 bg-clip-text text-transparent">
