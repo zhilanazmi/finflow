@@ -20,7 +20,7 @@ const TransferForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.fromAccountId || !formData.toAccountId || !formData.amount || !formData.description) {
       showToast('Mohon lengkapi semua field yang diperlukan', 'error');
       return;
@@ -37,15 +37,14 @@ const TransferForm: React.FC = () => {
       return;
     }
 
-    // Check if source account has sufficient balance
-    const sourceAccount = accounts.find(acc => acc.id === formData.fromAccountId);
+    const sourceAccount = accounts.find((acc) => acc.id === formData.fromAccountId);
     if (sourceAccount && sourceAccount.balance < amount) {
       showToast('Saldo tidak mencukupi untuk transfer ini', 'error');
       return;
     }
 
     setIsSubmitting(true);
-    
+
     try {
       await addTransaction({
         type: 'transfer',
@@ -56,8 +55,7 @@ const TransferForm: React.FC = () => {
         accountId: formData.fromAccountId,
         transferToAccountId: formData.toAccountId,
       });
-      
-      // Reset form
+
       setFormData({
         fromAccountId: '',
         toAccountId: '',
@@ -67,7 +65,6 @@ const TransferForm: React.FC = () => {
       });
       setDisplayAmount('');
 
-      
       showToast('Transfer berhasil dilakukan!', 'success');
     } catch {
       showToast('Gagal melakukan transfer. Silakan coba lagi.', 'error');
@@ -76,45 +73,43 @@ const TransferForm: React.FC = () => {
     }
   };
 
-  const fromAccount = accounts.find(acc => acc.id === formData.fromAccountId);
-  const toAccount = accounts.find(acc => acc.id === formData.toAccountId);
+  const fromAccount = accounts.find((acc) => acc.id === formData.fromAccountId);
+  const toAccount = accounts.find((acc) => acc.id === formData.toAccountId);
+  const parsedAmount = parseFloat(parseFormattedNumber(formData.amount || '0')) || 0;
+  const inputBase = 'neo-input w-full px-5 py-4 text-base font-bold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none';
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="glass-effect rounded-3xl p-8 sm:p-10 border border-white/20 slide-in">
-        <div className="mb-10 text-center sm:text-left">
-          <div className="flex items-center space-x-4 justify-center sm:justify-start mb-6">
-            <div className="p-4 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl shadow-lg">
+    <div className="max-w-4xl mx-auto">
+      <div className="neo-panel bg-[#fff4d6] p-6 sm:p-8 lg:p-10 slide-in">
+        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="neo-card bg-[#4f7c82] p-4 rounded-[22px]">
               <ArrowRightLeft className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h2 className="text-4xl sm:text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Transfer Antar Akun</h2>
-              <p className="text-slate-600 dark:text-slate-300 text-lg sm:text-base font-medium">Pindahkan dana antar akun Anda</p>
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Transfer Board</p>
+              <h2 className="text-3xl sm:text-4xl font-black uppercase leading-none text-[#221f1a]">Transfer Antar Akun</h2>
+              <p className="mt-2 max-w-2xl text-sm sm:text-base font-semibold text-[#665d53]">
+                Pilih akun asal, akun tujuan, jumlah. Highlight utama: saldo sumber harus cukup.
+              </p>
             </div>
+          </div>
+
+          <div className="neo-card bg-[#f9d66f] px-4 py-3 text-sm font-black uppercase tracking-[0.08em] text-[#221f1a] self-start">
+            Langkah: sumber → tujuan → jumlah → simpan
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* From Account */}
-          <div className="fade-in" style={{ animationDelay: '100ms' }}>
-            <label className="block text-lg font-bold text-slate-700 dark:text-slate-200 mb-4">
-              Dari Akun
-            </label>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-5 items-start mb-7">
+          <div className="neo-card bg-[#fff8ea] p-5 sm:p-6">
+            <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Dari Akun</label>
             <div className="relative">
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 bg-slate-100 dark:bg-slate-600 rounded-xl z-10">
-                <Wallet className="text-slate-600 dark:text-slate-300 w-6 h-6" />
-              </div>
+              <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
               <select
                 value={formData.fromAccountId}
-                onChange={(e) => setFormData({ ...formData, fromAccountId: e.target.value })}
-                className="w-full pl-20 pr-6 py-6 border-2 border-slate-200 dark:border-slate-600 rounded-3xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 text-xl font-semibold bg-white/60 dark:bg-slate-700/60 dark:text-slate-100 backdrop-blur-sm input-focus transition-all duration-200 appearance-none"
+                onChange={(e) => setFormData({ ...formData, fromAccountId: e.target.value, toAccountId: formData.toAccountId === e.target.value ? '' : formData.toAccountId })}
+                className={`${inputBase} pl-14 pr-5 appearance-none`}
                 required
-                style={{
-                  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-                  backgroundPosition: 'right 1.5rem center',
-                  backgroundRepeat: 'no-repeat',
-                  backgroundSize: '1.5em 1.5em'
-                }}
               >
                 <option value="">Pilih akun sumber</option>
                 {accounts.map((account) => (
@@ -123,164 +118,132 @@ const TransferForm: React.FC = () => {
                   </option>
                 ))}
               </select>
-              
-              {/* Color indicator for selected from account */}
-              {fromAccount && (
-                <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-                  <div 
-                    className="w-6 h-6 rounded-full border-2 border-white shadow-lg"
-                    style={{ backgroundColor: fromAccount.color }}
-                  />
-                </div>
-              )}
             </div>
-            {fromAccount && (
-              <p className="mt-3 text-slate-600 dark:text-slate-300 font-medium">
-                Saldo tersedia: <span className="font-bold text-emerald-600">{formatCurrency(fromAccount.balance)}</span>
-              </p>
+            {fromAccount ? (
+              <div className="mt-4 rounded-[18px] border-[3px] border-[#221f1a] bg-[#f2c1af] px-4 py-3 flex items-center justify-between gap-3">
+                <span className="text-sm font-black text-[#221f1a]">Saldo sumber</span>
+                <span className="text-sm font-black text-[#9b4a33]">{formatCurrency(fromAccount.balance)}</span>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm font-semibold text-[#7b6d60]">Pilih akun sumber lebih dulu.</p>
             )}
           </div>
 
-          {/* Transfer Arrow */}
-          <div className="flex justify-center fade-in" style={{ animationDelay: '200ms' }}>
-            <div className="p-4 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full shadow-lg">
-              <ArrowRight className="w-8 h-8 text-white" />
+          <div className="flex justify-center pt-12 lg:pt-20">
+            <div className="neo-card bg-[#f9d66f] p-4 rounded-full">
+              <ArrowRight className="w-8 h-8 text-[#221f1a]" />
             </div>
           </div>
 
-          {/* To Account */}
-          <div className="fade-in" style={{ animationDelay: '300ms' }}>
-            <label className="block text-lg font-bold text-slate-700 dark:text-slate-200 mb-4">
-              Ke Akun
-            </label>
+          <div className="neo-card bg-[#fff8ea] p-5 sm:p-6">
+            <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Ke Akun</label>
             <div className="relative">
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 bg-slate-100 dark:bg-slate-600 rounded-xl z-10">
-                <Wallet className="text-slate-600 dark:text-slate-300 w-6 h-6" />
-              </div>
+              <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
               <select
                 value={formData.toAccountId}
                 onChange={(e) => setFormData({ ...formData, toAccountId: e.target.value })}
-                className="w-full pl-20 pr-6 py-6 border-2 border-slate-200 dark:border-slate-600 rounded-3xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 text-xl font-semibold bg-white/60 dark:bg-slate-700/60 dark:text-slate-100 backdrop-blur-sm input-focus transition-all duration-200 appearance-none"
+                className={`${inputBase} pl-14 pr-5 appearance-none`}
                 required
-                style={{
-                  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-                  backgroundPosition: 'right 1.5rem center',
-                  backgroundRepeat: 'no-repeat',
-                  backgroundSize: '1.5em 1.5em'
-                }}
               >
                 <option value="">Pilih akun tujuan</option>
                 {accounts
-                  .filter(account => account.id !== formData.fromAccountId)
+                  .filter((account) => account.id !== formData.fromAccountId)
                   .map((account) => (
                     <option key={account.id} value={account.id}>
                       {account.name} - {formatCurrency(account.balance)}
                     </option>
                   ))}
               </select>
-              
-              {/* Color indicator for selected to account */}
-              {toAccount && (
-                <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-                  <div 
-                    className="w-6 h-6 rounded-full border-2 border-white shadow-lg"
-                    style={{ backgroundColor: toAccount.color }}
-                  />
-                </div>
-              )}
             </div>
-            {toAccount && (
-              <p className="mt-3 text-slate-600 dark:text-slate-300 font-medium">
-                Saldo saat ini: <span className="font-bold text-blue-600">{formatCurrency(toAccount.balance)}</span>
-              </p>
+            {toAccount ? (
+              <div className="mt-4 rounded-[18px] border-[3px] border-[#221f1a] bg-[#d7e6df] px-4 py-3 flex items-center justify-between gap-3">
+                <span className="text-sm font-black text-[#221f1a]">Saldo tujuan</span>
+                <span className="text-sm font-black text-[#2b5c61]">{formatCurrency(toAccount.balance)}</span>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm font-semibold text-[#7b6d60]">Pilih akun tujuan berbeda dari sumber.</p>
             )}
           </div>
+        </div>
 
-          {/* Amount */}
-          <div className="fade-in" style={{ animationDelay: '400ms' }}>
-            <label className="block text-lg font-bold text-slate-700 dark:text-slate-200 mb-4">
-              Jumlah Transfer
-            </label>
-            <div className="relative">
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 bg-slate-100 dark:bg-slate-600 rounded-xl z-10">
-                <DollarSign className="text-slate-600 dark:text-slate-300 w-6 h-6" />
+        <div className="neo-panel bg-[#f7ebd3] p-5 sm:p-6 mb-7">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8e5a3c]">Highlight Penting</p>
+              <p className="text-sm font-semibold text-[#5f5649]">Nominal transfer harus masuk akal dan tidak melebihi saldo sumber.</p>
+            </div>
+            <div className="text-left sm:text-right">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#7b6d60]">Jumlah Saat Ini</p>
+              <p className="text-2xl font-black text-[#221f1a]">{parsedAmount > 0 ? formatCurrency(parsedAmount) : 'Rp 0'}</p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6">
+              <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Jumlah Transfer</label>
+              <div className="relative">
+                <DollarSign className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <input
+                  type="text"
+                  value={displayAmount}
+                  onChange={(e) => {
+                    const formatted = formatNumberWithDots(e.target.value);
+                    setDisplayAmount(formatted);
+                    setFormData({ ...formData, amount: formatted });
+                  }}
+                  className={`${inputBase} pl-14 pr-20 text-2xl`}
+                  placeholder="Contoh: 100.000"
+                  inputMode="numeric"
+                  required
+                />
+                <div className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-black uppercase tracking-[0.16em] text-[#8a7e70]">IDR</div>
               </div>
-              <input
-                type="text"
-                value={displayAmount}
-                onChange={(e) => {
-                  const formatted = formatNumberWithDots(e.target.value);
-                  setDisplayAmount(formatted);
-                  setFormData({ ...formData, amount: formatted });
-                }}
-                className="w-full pl-20 pr-6 py-6 border-2 border-slate-200 dark:border-slate-600 rounded-3xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 text-2xl font-bold bg-white/60 dark:bg-slate-700/60 dark:text-slate-100 backdrop-blur-sm input-focus transition-all duration-200"
-                placeholder="Contoh: 100.000"
-                inputMode="numeric"
-                required
-              />
-              <div className="absolute right-6 top-1/2 transform -translate-y-1/2 text-slate-500 dark:text-slate-400 font-bold text-lg">
-                IDR
+            </div>
+
+            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6">
+              <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Tanggal</label>
+              <div className="relative">
+                <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  className={`${inputBase} pl-14 pr-5`}
+                  required
+                />
               </div>
             </div>
           </div>
 
-          {/* Description */}
-          <div className="fade-in" style={{ animationDelay: '500ms' }}>
-            <label className="block text-lg font-bold text-slate-700 dark:text-slate-200 mb-4">
-              Keterangan
-            </label>
+          <div className="neo-card bg-[#fff8ea] p-5 sm:p-6">
+            <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Keterangan</label>
             <div className="relative">
-              <div className="absolute left-6 top-6 p-2 bg-slate-100 dark:bg-slate-600 rounded-xl z-10">
-                <FileText className="text-slate-600 dark:text-slate-300 w-6 h-6" />
-              </div>
+              <FileText className="absolute left-5 top-5 w-5 h-5 text-[#5f5649]" />
               <input
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full pl-20 pr-6 py-6 border-2 border-slate-200 dark:border-slate-600 rounded-3xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 text-xl font-semibold bg-white/60 dark:bg-slate-700/60 dark:text-slate-100 backdrop-blur-sm input-focus transition-all duration-200"
-                placeholder="Contoh: Tarik tunai, Top up e-wallet"
+                className={`${inputBase} pl-14 pr-5`}
+                placeholder="Contoh: pindah saldo operasional, top up e-wallet"
                 required
               />
             </div>
           </div>
 
-          {/* Date */}
-          <div className="fade-in" style={{ animationDelay: '600ms' }}>
-            <label className="block text-lg font-bold text-slate-700 dark:text-slate-200 mb-4">
-              Tanggal
-            </label>
-            <div className="relative">
-              <div className="absolute left-6 top-1/2 transform -translate-y-1/2 p-2 bg-slate-100 dark:bg-slate-600 rounded-xl z-10">
-                <Calendar className="text-slate-600 dark:text-slate-300 w-6 h-6" />
-              </div>
-              <input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full pl-20 pr-6 py-6 border-2 border-slate-200 dark:border-slate-600 rounded-3xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 text-xl font-semibold bg-white/60 dark:bg-slate-700/60 dark:text-slate-100 backdrop-blur-sm input-focus transition-all duration-200"
-                required
-              />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="neo-card bg-[#f5e8cb] px-4 py-3 text-sm font-semibold text-[#5f5649]">
+              Primary action di bawah. Pastikan akun tujuan benar.
             </div>
-          </div>
 
-          {/* Submit Button */}
-          <div className="fade-in" style={{ animationDelay: '700ms' }}>
             <button
               type="submit"
               disabled={isSubmitting || !formData.fromAccountId || !formData.toAccountId}
-              className="w-full py-6 px-8 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white rounded-3xl font-bold text-2xl transition-all duration-300 button-press focus-ring shadow-xl shadow-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="neo-button px-8 py-5 bg-[#4f7c82] text-[#fff8ea] text-lg font-black uppercase tracking-[0.08em] disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-3"
             >
-              {isSubmitting ? (
-                <div className="flex items-center justify-center space-x-3">
-                  <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Memproses Transfer...</span>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center space-x-3">
-                  <ArrowRightLeft className="w-6 h-6" />
-                  <span>Transfer Dana</span>
-                </div>
-              )}
+              <ArrowRightLeft className="w-6 h-6" />
+              {isSubmitting ? 'Memproses Transfer...' : 'Transfer Dana'}
             </button>
           </div>
         </form>

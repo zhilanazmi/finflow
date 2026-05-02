@@ -38,6 +38,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/recharts')) return 'charts';
+          if (id.includes('node_modules/@google/generative-ai')) return 'ai';
+          if (id.includes('node_modules/@supabase/supabase-js')) return 'supabase';
+          if (id.includes('node_modules/lucide-react')) return 'icons';
+          if (id.includes('node_modules')) return 'vendor';
+        },
+      },
+    },
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Menu, LogOut } from 'lucide-react';
 import { useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
@@ -12,16 +12,17 @@ import AccountManager from './components/AccountManager';
 import TransactionForm from './components/TransactionForm';
 import TransferForm from './components/TransferForm';
 import TransactionList from './components/TransactionList';
-import Reports from './components/Reports';
-import Analytics from './components/Analytics';
-import Help from './components/Help';
-import Settings from './components/Settings';
 import Toast from './components/Toast';
 import Auth from './components/Auth';
-import ChatBot from './components/ChatBot';
 import FloatingActionMenu from './components/FloatingActionMenu';
 import { useBudget } from './hooks/useBudget';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
+
+const Reports = lazy(() => import('./components/Reports'));
+const Analytics = lazy(() => import('./components/Analytics'));
+const Help = lazy(() => import('./components/Help'));
+const Settings = lazy(() => import('./components/Settings'));
+const ChatBot = lazy(() => import('./components/ChatBot'));
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -29,15 +30,13 @@ function AppContent() {
   const [transactionInitialType, setTransactionInitialType] = useState<'income' | 'expense' | undefined>(undefined);
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
-  
-  // Inisialisasi financeDataProvider dengan instance useBudget
+
   useEffect(() => {
     if (budgetInstance && !budgetInstance.loading) {
       initFinanceDataProvider(budgetInstance);
     }
   }, [budgetInstance, budgetInstance?.loading]);
 
-  // Close sidebar when tab changes on mobile
   const handleTabChange = (tab: string) => {
     if (tab !== 'add') {
       setTransactionInitialType(undefined);
@@ -58,7 +57,6 @@ function AppContent() {
     setSidebarOpen(false);
   };
 
-  // Close sidebar on escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -70,7 +68,6 @@ function AppContent() {
     return () => document.removeEventListener('keydown', handleEscape);
   }, []);
 
-  // Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
     if (sidebarOpen) {
       document.body.style.overflow = 'hidden';
@@ -95,75 +92,82 @@ function AppContent() {
       help: <Help />,
       settings: <Settings />,
     };
-    
+
     return contentMap[activeTab as keyof typeof contentMap] || <Dashboard onNavigate={handleTabChange} />;
   };
 
-  // Show loading screen
+  const sectionLoader = (
+    <div className="neo-panel bg-[#fff8ea] px-6 py-10 text-center max-w-2xl mx-auto">
+      <div className="w-14 h-14 mx-auto mb-4 rounded-[18px] border-[3px] border-[#221f1a] bg-[#f9d66f] flex items-center justify-center text-2xl font-black animate-pulse">
+        ...
+      </div>
+      <p className="text-[#221f1a] font-black text-lg uppercase tracking-[0.14em]">Memuat Halaman</p>
+      <p className="mt-2 text-sm font-semibold text-[#5f5649]">Sedang ambil modul layar ini.</p>
+    </div>
+  );
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600 font-medium">Memuat...</p>
+      <div className="min-h-screen flex items-center justify-center px-6">
+        <div className="neo-panel bg-[#f9d66f] px-8 py-10 text-center max-w-sm w-full">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-[20px] border-[3px] border-[#221f1a] bg-[#fff8ea] flex items-center justify-center text-3xl font-black animate-pulse">
+            $$
+          </div>
+          <p className="text-[#221f1a] font-black text-lg uppercase tracking-[0.18em]">Memuat</p>
+          <p className="mt-2 text-sm font-semibold text-[#5f5649]">Sedang siapkan dashboard.</p>
         </div>
       </div>
     );
   }
 
-
-
-  // Show auth screen if not authenticated
   if (!user) {
     return <Auth />;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex flex-col transition-colors duration-300">
-      {/* Mobile Sidebar Overlay */}
+    <div className="min-h-screen flex flex-col text-[#221f1a] transition-colors duration-300">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 dark:bg-black/80 backdrop-blur-sm lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 z-40 bg-[#221f1a]/45 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Main Content Container */}
-      <div className="flex flex-1">
-        {/* Sidebar */}
-        <div className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-out lg:relative lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}>
-          <Sidebar 
-            activeTab={activeTab} 
-            onTabChange={handleTabChange} 
-            onClose={() => setSidebarOpen(false)} 
+      <div className="flex flex-1 gap-4 p-4 md:p-5 lg:p-6">
+        <div
+          className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-out lg:relative lg:inset-auto lg:translate-x-0 ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <Sidebar
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            onClose={() => setSidebarOpen(false)}
           />
         </div>
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Mobile Header */}
-          <header className="lg:hidden glass-effect dark:glass-effect-dark shadow-sm border-b border-white/20 dark:border-slate-700/50 px-4 py-4 sticky top-0 z-30">
-            <div className="flex items-center justify-between">
+        <div className="flex-1 flex flex-col min-w-0 gap-4">
+          <header className="lg:hidden neo-panel bg-[#fff1c9] px-4 py-4 sticky top-4 z-30">
+            <div className="flex items-center justify-between gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-slate-700/50 focus-ring transition-all duration-200 button-press"
+                className="neo-button bg-[#f7d46b] p-3 text-[#221f1a] focus-ring"
                 aria-label="Open navigation menu"
                 aria-expanded={sidebarOpen}
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-blue-600 dark:from-emerald-400 dark:to-blue-400 bg-clip-text text-transparent">
-                FinFlow
-              </h1>
-              <div className="flex items-center space-x-1">
+              <div className="text-center">
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Budget Tracker</p>
+                <h1 className="text-2xl font-black uppercase">FinFlow</h1>
+              </div>
+              <div className="flex items-center gap-2">
                 <PWAInstallButton variant="header" />
                 <ThemeToggle />
                 <button
                   onClick={signOut}
-                  className="p-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-ring transition-all duration-200 button-press"
+                  className="neo-button bg-[#e7896e] p-3 text-[#221f1a] focus-ring"
                   aria-label="Sign out"
                 >
                   <LogOut className="w-6 h-6" />
@@ -172,18 +176,16 @@ function AppContent() {
             </div>
           </header>
 
-          {/* Content Area */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-colors duration-300">
+          <main className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto">
-              <div className="slide-in">
-                {renderContent()}
-              </div>
+              <Suspense fallback={sectionLoader}>
+                <div className="slide-in">{renderContent()}</div>
+              </Suspense>
             </div>
           </main>
         </div>
       </div>
 
-      {/* Floating ChatBot */}
       {user && (
         <FloatingActionMenu
           onAddExpense={() => handleOpenTransactionForm('expense')}
@@ -191,19 +193,21 @@ function AppContent() {
           onTransfer={handleOpenTransferForm}
         />
       )}
-      {user && <ChatBot position="floating" />}
+      {user && (
+        <Suspense fallback={null}>
+          <ChatBot position="floating" />
+        </Suspense>
+      )}
 
-
-      {/* Global Footer */}
-      <footer className="glass-effect dark:glass-effect-dark border-t border-white/20 dark:border-slate-700/50 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 mt-auto">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium">
-            Copyright 2025 Zhillan Azmi. All Rights Reserved.
+      <footer className="px-4 pb-4 md:px-5 lg:px-6">
+        <div className="neo-panel bg-[#fff1c9] px-6 py-4 text-center">
+          <p className="text-sm sm:text-base font-black uppercase tracking-[0.12em] text-[#221f1a]">
+            Copyright 2025 Zhillan Azmi.
           </p>
+          <p className="mt-1 text-xs font-semibold text-[#6f6659]">Catat & Track Keuangan Anda</p>
         </div>
       </footer>
 
-      {/* Toast Container */}
       <Toast />
     </div>
   );

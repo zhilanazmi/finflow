@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { TrendingUp, TrendingDown, AlertTriangle, BarChart3, Calendar, DollarSign, Activity, Brain } from 'lucide-react';
+import { TrendingUp, TrendingDown, AlertTriangle, BarChart3, Calendar, Activity, Brain } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 import { useBudget } from '../hooks/useBudget';
 import { formatCurrency, formatDate } from '../utils/dateUtils';
-import { FinancialAnalytics, PredictionData, MonthComparison, CashFlowData, AnomalyDetection } from '../utils/analytics';
+import { FinancialAnalytics } from '../utils/analytics';
 
 const Analytics: React.FC = () => {
   const { transactions, accounts, loading } = useBudget();
@@ -13,13 +13,13 @@ const Analytics: React.FC = () => {
     return (
       <div className="space-y-8">
         <div className="animate-pulse">
-          <div className="h-8 bg-slate-200 rounded w-1/3 mb-4"></div>
+          <div className="h-8 bg-[#eadfc7] rounded w-1/3 mb-4"></div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-16 bg-slate-200 rounded-2xl"></div>
+              <div key={i} className="h-16 bg-[#eadfc7] rounded-[20px]"></div>
             ))}
           </div>
-          <div className="h-96 bg-slate-200 rounded-3xl"></div>
+          <div className="h-96 bg-[#eadfc7] rounded-[24px]"></div>
         </div>
       </div>
     );
@@ -31,17 +31,17 @@ const Analytics: React.FC = () => {
   const anomalies = FinancialAnalytics.detectAnomalies(transactions);
 
   const tabs = [
-    { id: 'predictions', label: 'Prediksi', icon: Brain, color: 'from-purple-500 to-indigo-600' },
-    { id: 'comparison', label: 'Perbandingan', icon: BarChart3, color: 'from-blue-500 to-cyan-600' },
-    { id: 'cashflow', label: 'Arus Kas', icon: Activity, color: 'from-emerald-500 to-teal-600' },
-    { id: 'anomalies', label: 'Deteksi Anomali', icon: AlertTriangle, color: 'from-orange-500 to-red-600' },
-  ];
+    { id: 'predictions', label: 'Prediksi', icon: Brain, color: 'bg-[#6d7d8c]' },
+    { id: 'comparison', label: 'Banding', icon: BarChart3, color: 'bg-[#4f7c82]' },
+    { id: 'cashflow', label: 'Arus Kas', icon: Activity, color: 'bg-[#87986a]' },
+    { id: 'anomalies', label: 'Anomali', icon: AlertTriangle, color: 'bg-[#cb6d51]' },
+  ] as const;
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-4 rounded-xl shadow-lg border border-slate-200">
-          <p className="font-semibold text-slate-800">{label}</p>
+        <div className="neo-card bg-[#fff8ea] p-4 text-[#221f1a]">
+          <p className="font-black uppercase mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} style={{ color: entry.color }} className="font-bold">
               {entry.name}: {formatCurrency(entry.value)}
@@ -55,79 +55,57 @@ const Analytics: React.FC = () => {
 
   const PredictionsView = () => (
     <div className="space-y-6">
-      <div className="glass-effect rounded-3xl p-8 border border-white/20">
-        <div className="flex items-center space-x-4 mb-8">
-          <div className="p-3 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl shadow-lg">
-            <Brain className="w-6 h-6 text-white" />
+      <div className="neo-panel bg-[#fff8ea] p-6 sm:p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="neo-card bg-[#6d7d8c] p-3 rounded-[18px]"><Brain className="w-6 h-6 text-white" /></div>
+          <div>
+            <h3 className="text-2xl font-black uppercase text-[#221f1a]">Prediksi Pengeluaran</h3>
+            <p className="text-sm font-semibold text-[#5f5649]">Prioritas baca: kategori paling besar dulu.</p>
           </div>
-          <h3 className="text-2xl font-bold text-slate-800">Prediksi Pengeluaran 3 Bulan Ke Depan</h3>
         </div>
 
         {predictions.length === 0 ? (
           <div className="text-center py-12">
-            <Brain className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h4 className="text-xl font-semibold text-slate-600 mb-2">Belum Cukup Data</h4>
-            <p className="text-slate-500">Tambahkan lebih banyak transaksi untuk mendapatkan prediksi yang akurat</p>
+            <Brain className="w-16 h-16 text-[#b8aa96] mx-auto mb-4" />
+            <h4 className="text-xl font-black uppercase text-[#5f5649] mb-2">Belum cukup data</h4>
+            <p className="text-[#7b6d60] font-semibold">Tambah transaksi lagi biar prediksi lebih akurat.</p>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Predictions Chart */}
-            <div className="h-80 mb-8">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={predictions.slice(0, 8)} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis 
-                    dataKey="category" 
-                    tick={{ fontSize: 12 }}
-                    angle={-45}
-                    textAnchor="end"
-                    height={80}
-                  />
-                  <YAxis 
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="predictedAmount" radius={[4, 4, 0, 0]}>
-                    {predictions.slice(0, 8).map((entry, index) => (
-                      <Cell 
-                        key={`cell-${index}`} 
-                        fill={entry.trend === 'increasing' ? '#ef4444' : entry.trend === 'decreasing' ? '#10b981' : '#3b82f6'} 
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="neo-card bg-[#f7ebd3] p-4 sm:p-6">
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={predictions.slice(0, 8)} margin={{ top: 20, right: 20, left: 10, bottom: 50 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
+                    <XAxis dataKey="category" tick={{ fontSize: 12, fill: '#5f5649' }} angle={-35} textAnchor="end" height={70} />
+                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="predictedAmount" radius={[4, 4, 0, 0]}>
+                      {predictions.slice(0, 8).map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.trend === 'increasing' ? '#CB6D51' : entry.trend === 'decreasing' ? '#87986A' : '#4F7C82'} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
-            {/* Predictions List */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               {predictions.map((prediction, index) => (
-                <div key={prediction.category} className="flex items-center justify-between p-6 bg-white/40 rounded-2xl border border-white/30 hover:bg-white/60 transition-all duration-200" style={{ animationDelay: `${index * 100}ms` }}>
-                  <div className="flex items-center space-x-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      prediction.trend === 'increasing' ? 'bg-red-100 text-red-600' :
-                      prediction.trend === 'decreasing' ? 'bg-green-100 text-green-600' :
-                      'bg-blue-100 text-blue-600'
-                    }`}>
-                      {prediction.trend === 'increasing' ? <TrendingUp className="w-6 h-6" /> :
-                       prediction.trend === 'decreasing' ? <TrendingDown className="w-6 h-6" /> :
-                       <BarChart3 className="w-6 h-6" />}
+                <div key={prediction.category} className="neo-card bg-[#fff4d6] p-5" style={{ animationDelay: `${index * 80}ms` }}>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-12 h-12 rounded-[16px] border-[3px] border-[#221f1a] flex items-center justify-center ${prediction.trend === 'increasing' ? 'bg-[#f2c1af] text-[#9b4a33]' : prediction.trend === 'decreasing' ? 'bg-[#dfe8c9] text-[#4a6337]' : 'bg-[#d7e6df] text-[#2b5c61]'}`}>
+                        {prediction.trend === 'increasing' ? <TrendingUp className="w-6 h-6" /> : prediction.trend === 'decreasing' ? <TrendingDown className="w-6 h-6" /> : <BarChart3 className="w-6 h-6" />}
+                      </div>
+                      <div>
+                        <h4 className="font-black uppercase text-[#221f1a] text-lg">{prediction.category}</h4>
+                        <p className="text-sm font-semibold text-[#5f5649]">Rata-rata historis: {formatCurrency(prediction.historicalAverage)}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold text-slate-800 text-lg">{prediction.category}</h4>
-                      <p className="text-slate-500 text-sm">
-                        Rata-rata historis: {formatCurrency(prediction.historicalAverage)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-slate-800">{formatCurrency(prediction.predictedAmount)}</p>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
-                      <span className="text-sm text-slate-500">
-                        {Math.round(prediction.confidence * 100)}% akurasi
-                      </span>
+                    <div className="text-left sm:text-right">
+                      <p className="text-2xl font-black text-[#221f1a]">{formatCurrency(prediction.predictedAmount)}</p>
+                      <p className="text-sm font-semibold text-[#7b6d60]">Akurasi {Math.round(prediction.confidence * 100)}%</p>
                     </div>
                   </div>
                 </div>
@@ -141,103 +119,54 @@ const Analytics: React.FC = () => {
 
   const ComparisonView = () => (
     <div className="space-y-6">
-      <div className="glass-effect rounded-3xl p-8 border border-white/20">
-        <div className="flex items-center space-x-4 mb-8">
-          <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl shadow-lg">
-            <BarChart3 className="w-6 h-6 text-white" />
+      <div className="neo-panel bg-[#fff8ea] p-6 sm:p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="neo-card bg-[#4f7c82] p-3 rounded-[18px]"><BarChart3 className="w-6 h-6 text-white" /></div>
+          <div>
+            <h3 className="text-2xl font-black uppercase text-[#221f1a]">Perbandingan Bulanan</h3>
+            <p className="text-sm font-semibold text-[#5f5649]">Lihat pemasukan, pengeluaran, saldo bersih per bulan.</p>
           </div>
-          <h3 className="text-2xl font-bold text-slate-800">Perbandingan Bulan ke Bulan</h3>
         </div>
 
         {monthComparisons.length === 0 ? (
           <div className="text-center py-12">
-            <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h4 className="text-xl font-semibold text-slate-600 mb-2">Belum Ada Data Perbandingan</h4>
-            <p className="text-slate-500">Tambahkan transaksi untuk melihat perbandingan bulanan</p>
+            <Calendar className="w-16 h-16 text-[#b8aa96] mx-auto mb-4" />
+            <h4 className="text-xl font-black uppercase text-[#5f5649] mb-2">Belum ada data banding</h4>
+            <p className="text-[#7b6d60] font-semibold">Tambahkan transaksi untuk lihat perubahan bulanan.</p>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Comparison Chart */}
-            <div className="h-80 mb-8">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthComparisons.slice(0, 6)} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis 
-                    dataKey="month" 
-                    tick={{ fontSize: 12 }}
-                    angle={-45}
-                    textAnchor="end"
-                    height={80}
-                  />
-                  <YAxis 
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="income" fill="#10b981" name="Pemasukan" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="expenses" fill="#ef4444" name="Pengeluaran" radius={[2, 2, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="neo-card bg-[#f7ebd3] p-4 sm:p-6">
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={monthComparisons.slice(0, 6)} margin={{ top: 20, right: 20, left: 10, bottom: 50 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5f5649' }} angle={-35} textAnchor="end" height={70} />
+                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="income" fill="#87986A" name="Pemasukan" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="expenses" fill="#CB6D51" name="Pengeluaran" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
-            {/* Comparison Details */}
             <div className="space-y-4">
               {monthComparisons.map((comparison, index) => (
-                <div key={comparison.month} className="p-6 bg-white/40 rounded-2xl border border-white/30" style={{ animationDelay: `${index * 100}ms` }}>
-                  <h4 className="font-bold text-slate-800 text-xl mb-4">{comparison.month}</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-slate-600 mb-2">PEMASUKAN</p>
-                      <p className="text-2xl font-bold text-emerald-600">{formatCurrency(comparison.income)}</p>
-                      {comparison.changeFromPrevious.income !== 0 && (
-                        <div className={`flex items-center justify-center space-x-1 mt-2 ${
-                          comparison.changeFromPrevious.income > 0 ? 'text-emerald-600' : 'text-red-600'
-                        }`}>
-                          {comparison.changeFromPrevious.income > 0 ? 
-                            <TrendingUp className="w-4 h-4" /> : 
-                            <TrendingDown className="w-4 h-4" />
-                          }
-                          <span className="text-sm font-semibold">
-                            {Math.abs(comparison.changeFromPrevious.income).toFixed(1)}%
-                          </span>
-                        </div>
-                      )}
+                <div key={comparison.month} className="neo-card bg-[#fff4d6] p-5 sm:p-6" style={{ animationDelay: `${index * 80}ms` }}>
+                  <h4 className="font-black uppercase text-[#221f1a] text-xl mb-4">{comparison.month}</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="neo-card bg-[#dfe8c9] p-4 text-center">
+                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#5f5649] mb-2">Pemasukan</p>
+                      <p className="text-xl font-black text-[#4a6337]">{formatCurrency(comparison.income)}</p>
                     </div>
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-slate-600 mb-2">PENGELUARAN</p>
-                      <p className="text-2xl font-bold text-red-600">{formatCurrency(comparison.expenses)}</p>
-                      {comparison.changeFromPrevious.expenses !== 0 && (
-                        <div className={`flex items-center justify-center space-x-1 mt-2 ${
-                          comparison.changeFromPrevious.expenses > 0 ? 'text-red-600' : 'text-emerald-600'
-                        }`}>
-                          {comparison.changeFromPrevious.expenses > 0 ? 
-                            <TrendingUp className="w-4 h-4" /> : 
-                            <TrendingDown className="w-4 h-4" />
-                          }
-                          <span className="text-sm font-semibold">
-                            {Math.abs(comparison.changeFromPrevious.expenses).toFixed(1)}%
-                          </span>
-                        </div>
-                      )}
+                    <div className="neo-card bg-[#f2c1af] p-4 text-center">
+                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#5f5649] mb-2">Pengeluaran</p>
+                      <p className="text-xl font-black text-[#9b4a33]">{formatCurrency(comparison.expenses)}</p>
                     </div>
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-slate-600 mb-2">SALDO BERSIH</p>
-                      <p className={`text-2xl font-bold ${comparison.balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {formatCurrency(comparison.balance)}
-                      </p>
-                      {comparison.changeFromPrevious.balance !== 0 && !isNaN(comparison.changeFromPrevious.balance) && (
-                        <div className={`flex items-center justify-center space-x-1 mt-2 ${
-                          comparison.changeFromPrevious.balance > 0 ? 'text-emerald-600' : 'text-red-600'
-                        }`}>
-                          {comparison.changeFromPrevious.balance > 0 ? 
-                            <TrendingUp className="w-4 h-4" /> : 
-                            <TrendingDown className="w-4 h-4" />
-                          }
-                          <span className="text-sm font-semibold">
-                            {Math.abs(comparison.changeFromPrevious.balance).toFixed(1)}%
-                          </span>
-                        </div>
-                      )}
+                    <div className="neo-card bg-[#d7e6df] p-4 text-center">
+                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#5f5649] mb-2">Saldo Bersih</p>
+                      <p className={`text-xl font-black ${comparison.balance >= 0 ? 'text-[#4a6337]' : 'text-[#9b4a33]'}`}>{formatCurrency(comparison.balance)}</p>
                     </div>
                   </div>
                 </div>
@@ -251,86 +180,55 @@ const Analytics: React.FC = () => {
 
   const CashFlowView = () => (
     <div className="space-y-6">
-      <div className="glass-effect rounded-3xl p-8 border border-white/20">
-        <div className="flex items-center space-x-4 mb-8">
-          <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg">
-            <Activity className="w-6 h-6 text-white" />
+      <div className="neo-panel bg-[#fff8ea] p-6 sm:p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="neo-card bg-[#87986a] p-3 rounded-[18px]"><Activity className="w-6 h-6 text-white" /></div>
+          <div>
+            <h3 className="text-2xl font-black uppercase text-[#221f1a]">Arus Kas 30 Hari</h3>
+            <p className="text-sm font-semibold text-[#5f5649]">Pakai ini buat lihat naik turun saldo berjalan.</p>
           </div>
-          <h3 className="text-2xl font-bold text-slate-800">Analisis Arus Kas (30 Hari Terakhir)</h3>
         </div>
 
         {cashFlowData.length === 0 ? (
           <div className="text-center py-12">
-            <Activity className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h4 className="text-xl font-semibold text-slate-600 mb-2">Belum Ada Data Arus Kas</h4>
-            <p className="text-slate-500">Tambahkan transaksi untuk melihat analisis arus kas</p>
+            <Activity className="w-16 h-16 text-[#b8aa96] mx-auto mb-4" />
+            <h4 className="text-xl font-black uppercase text-[#5f5649] mb-2">Belum ada data arus kas</h4>
+            <p className="text-[#7b6d60] font-semibold">Tambahkan transaksi untuk analisis arus kas.</p>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Cash Flow Chart */}
-            <div className="h-80 mb-8">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={cashFlowData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis 
-                    dataKey="date" 
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })}
-                  />
-                  <YAxis 
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')}
-                  />
-                  <Tooltip 
-                    content={<CustomTooltip />}
-                    labelFormatter={(value) => formatDate(value)}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="runningBalance" 
-                    stroke="#3b82f6" 
-                    strokeWidth={3}
-                    name="Saldo Berjalan"
-                    dot={{ fill: '#3b82f6', strokeWidth: 2, r: 4 }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="netFlow" 
-                    stroke="#10b981" 
-                    strokeWidth={2}
-                    name="Arus Kas Bersih"
-                    dot={{ fill: '#10b981', strokeWidth: 2, r: 3 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+            <div className="neo-card bg-[#f7ebd3] p-4 sm:p-6">
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={cashFlowData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
+                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })} />
+                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <Tooltip content={<CustomTooltip />} labelFormatter={(value) => formatDate(value)} />
+                    <Line type="monotone" dataKey="runningBalance" stroke="#4F7C82" strokeWidth={3} name="Saldo Berjalan" dot={{ fill: '#4F7C82', strokeWidth: 2, r: 4 }} />
+                    <Line type="monotone" dataKey="netFlow" stroke="#87986A" strokeWidth={2} name="Arus Kas Bersih" dot={{ fill: '#87986A', strokeWidth: 2, r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
-            {/* Cash Flow Details */}
-            <div className="space-y-3 max-h-96 overflow-y-auto">
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
               {cashFlowData.map((flow, index) => (
-                <div key={flow.date} className="flex items-center justify-between p-4 bg-white/40 rounded-xl border border-white/30" style={{ animationDelay: `${index * 50}ms` }}>
-                  <div className="flex items-center space-x-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      flow.netFlow > 0 ? 'bg-emerald-100 text-emerald-600' : 
-                      flow.netFlow < 0 ? 'bg-red-100 text-red-600' : 
-                      'bg-slate-100 text-slate-600'
-                    }`}>
-                      {flow.netFlow > 0 ? '+' : flow.netFlow < 0 ? '-' : '='}
+                <div key={flow.date} className="neo-card bg-[#fff4d6] p-4" style={{ animationDelay: `${index * 40}ms` }}>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-[14px] border-[3px] border-[#221f1a] flex items-center justify-center font-black ${flow.netFlow > 0 ? 'bg-[#dfe8c9] text-[#4a6337]' : flow.netFlow < 0 ? 'bg-[#f2c1af] text-[#9b4a33]' : 'bg-[#f5e8cb] text-[#5f5649]'}`}>
+                        {flow.netFlow > 0 ? '+' : flow.netFlow < 0 ? '-' : '='}
+                      </div>
+                      <div>
+                        <p className="font-black uppercase text-[#221f1a]">{formatDate(flow.date)}</p>
+                        <p className="text-sm font-semibold text-[#5f5649]">Masuk: {formatCurrency(flow.income)} | Keluar: {formatCurrency(flow.expenses)}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-semibold text-slate-800">{formatDate(flow.date)}</p>
-                      <p className="text-sm text-slate-500">
-                        Masuk: {formatCurrency(flow.income)} | Keluar: {formatCurrency(flow.expenses)}
-                      </p>
+                    <div className="text-right">
+                      <p className={`text-lg font-black ${flow.netFlow >= 0 ? 'text-[#4a6337]' : 'text-[#9b4a33]'}`}>{flow.netFlow >= 0 ? '+' : ''}{formatCurrency(flow.netFlow)}</p>
+                      <p className="text-sm font-semibold text-[#7b6d60]">Saldo: {formatCurrency(flow.runningBalance)}</p>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-lg font-bold ${flow.netFlow >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                      {flow.netFlow >= 0 ? '+' : ''}{formatCurrency(flow.netFlow)}
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      Saldo: {formatCurrency(flow.runningBalance)}
-                    </p>
                   </div>
                 </div>
               ))}
@@ -343,64 +241,39 @@ const Analytics: React.FC = () => {
 
   const AnomaliesView = () => (
     <div className="space-y-6">
-      <div className="glass-effect rounded-3xl p-8 border border-white/20">
-        <div className="flex items-center space-x-4 mb-8">
-          <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl shadow-lg">
-            <AlertTriangle className="w-6 h-6 text-white" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-2xl font-bold text-slate-800">Deteksi Pola Pengeluaran Tidak Biasa</h3>
-            <p className="text-slate-500 text-sm max-w-2xl leading-relaxed">
-              Kami memantau riwayat pengeluaran Anda untuk mendeteksi pengeluaran yang jumlahnya jauh lebih tinggi atau tidak wajar dari biasanya. 
-              Fitur ini akan muncul otomatis setelah Anda mencatat minimal 5 transaksi di kategori yang sama agar sistem bisa membedakan mana pola pengeluaran normal Anda.
-            </p>
+      <div className="neo-panel bg-[#fff8ea] p-6 sm:p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="neo-card bg-[#cb6d51] p-3 rounded-[18px]"><AlertTriangle className="w-6 h-6 text-white" /></div>
+          <div>
+            <h3 className="text-2xl font-black uppercase text-[#221f1a]">Deteksi Anomali</h3>
+            <p className="text-sm font-semibold text-[#5f5649] max-w-2xl">Warning panel buat transaksi yang jauh di atas pola normal kategori.</p>
           </div>
         </div>
 
         {anomalies.length === 0 ? (
           <div className="text-center py-12">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-8 h-8 text-emerald-600" />
+            <div className="w-16 h-16 bg-[#dfe8c9] border-[3px] border-[#221f1a] rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-8 h-8 text-[#4a6337]" />
             </div>
-            <h4 className="text-xl font-semibold text-emerald-600 mb-2">Tidak Ada Anomali Terdeteksi</h4>
-            <p className="text-slate-500">Pola pengeluaran Anda terlihat normal dan konsisten</p>
+            <h4 className="text-xl font-black uppercase text-[#4a6337] mb-2">Tidak ada anomali</h4>
+            <p className="text-[#7b6d60] font-semibold">Pola pengeluaran masih normal.</p>
           </div>
         ) : (
           <div className="space-y-4">
             {anomalies.map((anomaly, index) => (
-              <div key={`${anomaly.date}-${anomaly.category}`} className={`p-6 rounded-2xl border-2 ${
-                anomaly.severity === 'high' ? 'bg-red-50 border-red-200' :
-                anomaly.severity === 'medium' ? 'bg-orange-50 border-orange-200' :
-                'bg-yellow-50 border-yellow-200'
-              }`} style={{ animationDelay: `${index * 100}ms` }}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      anomaly.severity === 'high' ? 'bg-red-100 text-red-600' :
-                      anomaly.severity === 'medium' ? 'bg-orange-100 text-orange-600' :
-                      'bg-yellow-100 text-yellow-600'
-                    }`}>
-                      <AlertTriangle className="w-6 h-6" />
-                    </div>
+              <div key={`${anomaly.date}-${anomaly.category}`} className={`neo-card p-5 border-[3px] ${anomaly.severity === 'high' ? 'bg-[#f2c1af] border-[#221f1a]' : anomaly.severity === 'medium' ? 'bg-[#f9d66f] border-[#221f1a]' : 'bg-[#fff1c9] border-[#221f1a]'}`} style={{ animationDelay: `${index * 80}ms` }}>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-[16px] border-[3px] border-[#221f1a] bg-[#fff8ea] flex items-center justify-center text-[#9b4a33]"><AlertTriangle className="w-6 h-6" /></div>
                     <div>
-                      <h4 className="font-bold text-slate-800 text-lg">{anomaly.category}</h4>
-                      <p className="text-slate-600">{anomaly.description}</p>
-                      <p className="text-sm text-slate-500 mt-1">
-                        {formatDate(anomaly.date)} • Rata-rata: {formatCurrency(anomaly.averageAmount)}
-                      </p>
+                      <h4 className="font-black uppercase text-[#221f1a] text-lg">{anomaly.category}</h4>
+                      <p className="font-semibold text-[#5f5649]">{anomaly.description}</p>
+                      <p className="text-sm font-semibold text-[#7b6d60] mt-1">{formatDate(anomaly.date)} • Rata-rata: {formatCurrency(anomaly.averageAmount)}</p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className={`text-2xl font-bold ${
-                      anomaly.severity === 'high' ? 'text-red-600' :
-                      anomaly.severity === 'medium' ? 'text-orange-600' :
-                      'text-yellow-600'
-                    }`}>
-                      {formatCurrency(anomaly.amount)}
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      {anomaly.deviation.toFixed(1)}x dari normal
-                    </p>
+                  <div className="text-left sm:text-right">
+                    <p className="text-2xl font-black text-[#9b4a33]">{formatCurrency(anomaly.amount)}</p>
+                    <p className="text-sm font-semibold text-[#7b6d60]">{anomaly.deviation.toFixed(1)}x dari normal</p>
                   </div>
                 </div>
               </div>
@@ -412,45 +285,39 @@ const Analytics: React.FC = () => {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="text-center sm:text-left fade-in">
-        <div className="flex items-center space-x-4 justify-center sm:justify-start mb-4">
-          <div className="p-4 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg">
-            <Brain className="w-8 h-8 text-white" />
-          </div>
+    <div className="space-y-8 text-[#221f1a]">
+      <div className="fade-in">
+        <div className="flex items-center gap-4 mb-4">
+          <div className="neo-card bg-[#6d7d8c] p-4 rounded-[20px]"><Brain className="w-8 h-8 text-white" /></div>
           <div>
-            <h2 className="text-4xl sm:text-3xl font-bold text-slate-800 tracking-tight">Analitik Cerdas</h2>
-            <p className="text-slate-600 text-lg sm:text-base font-medium">Insight mendalam tentang pola keuangan Anda</p>
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Insight Board</p>
+            <h2 className="text-4xl sm:text-3xl font-black uppercase tracking-tight">Analitik Cerdas</h2>
+            <p className="text-base font-semibold text-[#5f5649]">Bikin insight penting gampang ketemu: prediksi, banding, arus kas, warning.</p>
           </div>
         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="glass-effect rounded-3xl p-6 border border-white/20 fade-in" style={{ animationDelay: '100ms' }}>
+      <div className="neo-panel bg-[#fff1c9] p-6 fade-in" style={{ animationDelay: '100ms' }}>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {tabs.map((tab, index) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center justify-center space-x-3 px-6 py-4 rounded-2xl font-bold transition-all duration-300 button-press focus-ring ${
-                  activeTab === tab.id
-                    ? `bg-gradient-to-r ${tab.color} text-white shadow-lg`
-                    : 'bg-white/60 text-slate-600 border-2 border-slate-200 hover:bg-white/80 hover:border-slate-300'
-                }`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-[18px] border-[3px] px-4 py-4 font-black uppercase transition-all duration-200 ${activeTab === tab.id ? `${tab.color} text-white border-[#221f1a] shadow-[4px_4px_0_0_#221f1a]` : 'bg-[#fff8ea] text-[#221f1a] border-[#221f1a]'}`}
                 style={{ animationDelay: `${200 + index * 50}ms` }}
               >
-                <Icon className="w-5 h-5" />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <div className="flex items-center justify-center gap-2">
+                  <Icon className="w-5 h-5" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </div>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Content */}
       <div className="fade-in" style={{ animationDelay: '300ms' }}>
         {activeTab === 'predictions' && <PredictionsView />}
         {activeTab === 'comparison' && <ComparisonView />}
