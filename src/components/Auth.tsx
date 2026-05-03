@@ -223,7 +223,7 @@ const Auth: React.FC = () => {
               <h2 className="text-2xl font-black uppercase text-[#221f1a] mb-2">{isSignUp ? 'Daftar Akun' : 'Login Akun'}</h2>
               <p className="text-[#5f5649] font-semibold text-sm">{isSignUp ? 'Isi data, cek password, lalu daftar.' : 'Masuk untuk lanjut ke dashboard.'}</p>
             </div>
-            <div className="neo-card bg-[#f9d66f] px-3 py-2 text-xs font-black uppercase text-[#221f1a]">Primary: {isSignUp ? 'Daftar' : 'Masuk'}</div>
+            <div className="neo-card bg-[#f9d66f] px-3 py-2 text-xs font-black uppercase text-[#221f1a]">{isSignUp ? 'Daftar' : 'Masuk'}</div>
           </div>
 
           {generalError && (

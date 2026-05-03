@@ -4,7 +4,6 @@ import { useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import ThemeToggle from './components/ThemeToggle';
 import Sidebar from './components/Sidebar';
 import PWAInstallButton from './components/PWAInstallButton';
 import Dashboard from './components/Dashboard';
@@ -15,6 +14,7 @@ import TransactionList from './components/TransactionList';
 import Toast from './components/Toast';
 import Auth from './components/Auth';
 import FloatingActionMenu from './components/FloatingActionMenu';
+import BottomNavigation from './components/BottomNavigation';
 import { useBudget } from './hooks/useBudget';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
 
@@ -148,7 +148,7 @@ function AppContent() {
         </div>
 
         <div className="flex-1 flex flex-col min-w-0 gap-4">
-          <header className="lg:hidden neo-panel bg-[#fff1c9] px-4 py-4 sticky top-4 z-30">
+           <header className="lg:hidden neo-panel bg-[#fff1c9] px-4 py-4 sticky top-4 z-30">
             <div className="flex items-center justify-between gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
@@ -158,13 +158,9 @@ function AppContent() {
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <div className="text-center">
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Budget Tracker</p>
-                <h1 className="text-2xl font-black uppercase">FinFlow</h1>
-              </div>
+              <h1 className="text-xl font-black uppercase text-[#221f1a]">FinFlow</h1>
               <div className="flex items-center gap-2">
                 <PWAInstallButton variant="header" />
-                <ThemeToggle />
                 <button
                   onClick={signOut}
                   className="neo-button bg-[#e7896e] p-3 text-[#221f1a] focus-ring"
@@ -207,6 +203,17 @@ function AppContent() {
           <p className="mt-1 text-xs font-semibold text-[#6f6659]">Catat & Track Keuangan Anda</p>
         </div>
       </footer>
+
+      {/* Bottom spacing for mobile bottom navigation */}
+      <div className="h-24 lg:hidden" />
+
+      {user && (
+        <BottomNavigation
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          onAddTransaction={() => handleOpenTransactionForm('expense')}
+        />
+      )}
 
       <Toast />
     </div>

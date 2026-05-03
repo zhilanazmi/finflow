@@ -153,7 +153,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
   const renderChatWindow = () => {
     return (
       <div
-        className={`${position === 'floating' ? 'fixed bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 animate-slide-up' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[68vh] sm:h-[560px] neo-panel bg-[#fff8ea] flex flex-col overflow-hidden`}
+        className={`${position === 'floating' ? 'fixed bottom-44 lg:bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 animate-slide-up' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[55vh] sm:h-[560px] neo-panel bg-[#fff8ea] flex flex-col overflow-hidden`}
       >
         <div className="bg-[#4f7c82] p-3 sm:p-4 flex items-center justify-between border-b-[3px] border-[#221f1a]">
           <div className="flex items-center space-x-2 sm:space-x-3">
@@ -271,7 +271,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
   if (position === 'sidebar') return renderChatWindow();
 
   return (
-    <div className="fixed bottom-6 right-24 z-50">
+    <div className="fixed bottom-28 lg:bottom-6 right-24 z-50">
       <button
         onClick={toggleChat}
         className={`flex items-center justify-center p-3 sm:p-4 rounded-full border-[3px] border-[#221f1a] shadow-[4px_4px_0_0_#221f1a] transition-all duration-300 ${isOpen ? 'bg-[#cb6d51]' : 'bg-[#4f7c82]'}`}

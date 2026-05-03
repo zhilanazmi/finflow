@@ -262,7 +262,7 @@ const Settings: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="neo-card bg-[#fff8ea] px-5 py-4 flex items-center justify-between gap-4">
             <span className="font-black uppercase text-[#221f1a]">Versi Aplikasi</span>
-            <span className="font-semibold text-[#5f5649]">1.0.1</span>
+            <span className="font-semibold text-[#5f5649]">2.0.3</span>
           </div>
           <div className="neo-card bg-[#fff8ea] px-5 py-4 flex items-center justify-between gap-4">
             <span className="font-black uppercase text-[#221f1a]">Mata Uang</span>
