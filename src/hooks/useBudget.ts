@@ -337,6 +337,61 @@ export const useBudget = () => {
     }
   };
 
+  const updateTransaction = async (id: string, updates: Omit<Transaction, 'id' | 'createdAt'>) => {
+    if (!user) return;
+
+    try {
+      const oldTransaction = transactions.find(t => t.id === id);
+      if (!oldTransaction) throw new Error('Transaksi tidak ditemukan');
+
+      // Reverse old balance effects
+      if (oldTransaction.type === 'transfer' && oldTransaction.accountId && oldTransaction.transferToAccountId) {
+        await updateAccountBalance(oldTransaction.accountId, oldTransaction.amount);
+        await updateAccountBalance(oldTransaction.transferToAccountId, -oldTransaction.amount);
+      } else if (oldTransaction.accountId) {
+        const reverseChange = oldTransaction.type === 'income' ? -oldTransaction.amount : oldTransaction.amount;
+        await updateAccountBalance(oldTransaction.accountId, reverseChange);
+      }
+
+      // Update in Supabase
+      const { data, error } = await supabase
+        .from('transactions')
+        .update({
+          amount: updates.amount,
+          type: updates.type,
+          category: updates.category,
+          description: updates.description,
+          date: updates.date,
+          account_id: updates.accountId,
+          transfer_to_account_id: updates.transferToAccountId,
+        })
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      // Apply new balance effects
+      if (updates.type === 'transfer' && updates.accountId && updates.transferToAccountId) {
+        await updateAccountBalance(updates.accountId, -updates.amount);
+        await updateAccountBalance(updates.transferToAccountId, updates.amount);
+      } else if (updates.accountId) {
+        const balanceChange = updates.type === 'income' ? updates.amount : -updates.amount;
+        await updateAccountBalance(updates.accountId, balanceChange);
+      }
+
+      // Update local state
+      const updatedTransaction = mapTransactionFromDB(data);
+      setTransactions(prev => prev.map(t => t.id === id ? updatedTransaction : t));
+
+      await loadAccounts();
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      throw error;
+    }
+  };
+
   const deleteTransaction = async (id: string) => {
     if (!user) return;
 
@@ -701,6 +756,7 @@ export const useBudget = () => {
     accounts,
     loading,
     addTransaction,
+    updateTransaction,
     deleteTransaction,
     addCategory,
     updateCategory,
