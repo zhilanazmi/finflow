@@ -445,7 +445,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <motion.div variants={staggerItem} className="soft-panel bg-mustard-soft p-5 sm:p-8 overflow-hidden relative">
         <div
           aria-hidden="true"
-          className="parallax-slow absolute -inset-y-10 inset-x-0 bg-[radial-gradient(circle_at_top_right,_rgba(233,180,76,0.26),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(203,109,81,0.16),_transparent_30%)]"
+          className="parallax-slow absolute -inset-y-10 inset-x-0 bg-[radial-gradient(circle_at_top_right,_rgba(198,242,78,0.26),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(22,199,132,0.18),_transparent_30%)]"
         />
         <div aria-hidden="true" className="parallax-mid pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal/15 blur-3xl" />
         <div aria-hidden="true" className="parallax-fast pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-terracotta/15 blur-3xl" />
@@ -628,7 +628,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               >
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-[14px] flex items-center justify-center border border-line" style={{ backgroundColor: account.color }}>
-                    <Wallet className="w-5 h-5 text-white" />
+                    <Wallet className="w-5 h-5 text-onbright" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-ink truncate ">{account.name}</p>

@@ -76,13 +76,13 @@ const Analytics: React.FC = () => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={predictions.slice(0, 8)} margin={{ top: 20, right: 20, left: 10, bottom: 50 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
-                    <XAxis dataKey="category" tick={{ fontSize: 12, fill: '#5f5649' }} angle={-35} textAnchor="end" height={70} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-line))" />
+                    <XAxis dataKey="category" tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} angle={-35} textAnchor="end" height={70} />
+                    <YAxis tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="predictedAmount" radius={[4, 4, 0, 0]}>
                       {predictions.slice(0, 8).map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.trend === 'increasing' ? '#CB6D51' : entry.trend === 'decreasing' ? '#87986A' : '#4F7C82'} />
+                        <Cell key={`cell-${index}`} fill={entry.trend === 'increasing' ? '#F04E3A' : entry.trend === 'decreasing' ? '#0E9F6E' : '#12A97B'} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -140,12 +140,12 @@ const Analytics: React.FC = () => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthComparisons.slice(0, 6)} margin={{ top: 20, right: 20, left: 10, bottom: 50 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
-                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5f5649' }} angle={-35} textAnchor="end" height={70} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-line))" />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} angle={-35} textAnchor="end" height={70} />
+                    <YAxis tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="income" fill="#87986A" name="Pemasukan" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="expenses" fill="#CB6D51" name="Pengeluaran" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="income" fill="#0E9F6E" name="Pemasukan" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="expenses" fill="#F04E3A" name="Pengeluaran" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -201,12 +201,12 @@ const Analytics: React.FC = () => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={cashFlowData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
-                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-line))" />
+                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })} />
+                    <YAxis tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
                     <Tooltip content={<CustomTooltip />} labelFormatter={(value) => formatDate(value)} />
-                    <Line type="monotone" dataKey="runningBalance" stroke="#4F7C82" strokeWidth={3} name="Saldo Berjalan" dot={{ fill: '#4F7C82', strokeWidth: 2, r: 4 }} />
-                    <Line type="monotone" dataKey="netFlow" stroke="#87986A" strokeWidth={2} name="Arus Kas Bersih" dot={{ fill: '#87986A', strokeWidth: 2, r: 3 }} />
+                    <Line type="monotone" dataKey="runningBalance" stroke="#12A97B" strokeWidth={3} name="Saldo Berjalan" dot={{ fill: '#12A97B', strokeWidth: 2, r: 4 }} />
+                    <Line type="monotone" dataKey="netFlow" stroke="#0E9F6E" strokeWidth={2} name="Arus Kas Bersih" dot={{ fill: '#0E9F6E', strokeWidth: 2, r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

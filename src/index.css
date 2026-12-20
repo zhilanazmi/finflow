@@ -4,64 +4,91 @@
 
 @layer base {
   :root {
-    /* FinFlow identity palette (unchanged hues, soft-card treatment) */
-    --color-cream: 246 236 217;        /* #f6ecd9 */
-    --color-surface: 255 253 247;      /* warm white derived from #fff8ea */
-    --color-surface-soft: 250 241 222; /* cream tint */
-    --color-ink: 43 38 32;             /* softened #221f1a */
-    --color-muted: 107 96 82;          /* warm grey-brown, AA on cream */
-    --color-line: 233 220 196;         /* subtle warm border */
-    --color-sand: 200 183 156;         /* #c8b79c */
-    --color-mustard: 249 214 111;      /* #f9d66f */
-    --color-mustard-soft: 251 238 195;
-    --color-olive: 135 152 106;        /* #87986a */
-    --color-olive-soft: 230 237 214;
-    --color-olive-deep: 74 99 55;      /* #4a6337 */
-    --color-teal: 79 124 130;          /* #4f7c82 */
-    --color-teal-soft: 220 235 231;
-    --color-teal-deep: 43 92 97;       /* #2b5c61 */
-    --color-terracotta: 203 109 81;    /* #cb6d51 */
-    --color-terracotta-soft: 246 217 205;
-    --color-terracotta-deep: 155 74 51;/* #9b4a33 */
-    --color-rose: 217 134 124;         /* #d9867c */
-    --color-rose-soft: 246 226 220;
-    --color-rose-deep: 124 79 69;      /* #7c4f45 */
-    --color-slate-soft: 109 125 140;   /* #6d7d8c, kept for analytics */
-    --shadow-color: 120 88 48;
+    /* Mint Money: emerald carries money/income, lime is the single accent
+       for key moments, coral is expense. Legacy token names stay so
+       components do not churn; meanings are noted per token. */
+    --color-cream: 244 255 247;        /* #f4fff7 page background */
+    --color-surface: 255 255 255;
+    --color-surface-soft: 232 248 238; /* #e8f8ee */
+    --color-ink: 14 42 31;             /* #0e2a1f */
+    --color-muted: 71 102 90;          /* #47665a, AA on light surfaces */
+    --color-line: 205 231 216;
+    --color-sand: 159 184 169;         /* muted green-grey for icons/disabled */
+    --color-onbright: 11 36 23;        /* text on lime/emerald/coral fills */
+    --color-mustard: 198 242 78;       /* lime accent #c6f24e */
+    --color-mustard-soft: 238 249 200;
+    --color-olive: 22 199 132;         /* emerald primary/income #16c784 */
+    --color-olive-soft: 223 245 230;
+    --color-olive-deep: 6 122 77;      /* emerald text, AA on white */
+    --color-teal: 11 122 99;           /* deep emerald for primary buttons */
+    --color-teal-soft: 217 242 232;
+    --color-teal-deep: 7 94 75;
+    --color-terracotta: 255 107 87;    /* coral expense #ff6b57 */
+    --color-terracotta-soft: 255 231 226;
+    --color-terracotta-deep: 185 46 29;/* coral text, AA on white */
+    --color-rose: 255 138 122;
+    --color-rose-soft: 255 238 234;
+    --color-rose-deep: 201 58 46;
+    --color-slate-soft: 95 122 114;    /* analytics/support, white text AA */
+    --shadow-color: 8 61 42;
     --bg-gradient:
-      radial-gradient(circle at top left, rgba(249, 214, 111, 0.28), transparent 34%),
-      radial-gradient(circle at top right, rgba(79, 124, 130, 0.14), transparent 30%),
-      linear-gradient(180deg, #f8f0de 0%, #f4e9d4 100%);
+      radial-gradient(circle at top left, rgba(198, 242, 78, 0.20), transparent 34%),
+      radial-gradient(circle at top right, rgba(22, 199, 132, 0.14), transparent 30%),
+      linear-gradient(180deg, #f4fff7 0%, #e9f9ef 100%);
   }
 
   .dark {
-    --color-cream: 32 28 23;
-    --color-surface: 44 39 32;
-    --color-surface-soft: 56 49 40;
-    --color-ink: 247 239 224;
-    --color-muted: 201 188 168;
-    --color-line: 82 72 58;
-    --color-sand: 140 124 102;
-    --color-mustard: 233 180 76;       /* #e9b44c */
-    --color-mustard-soft: 84 66 32;
-    --color-olive: 154 171 128;
-    --color-olive-soft: 58 70 46;
-    --color-olive-deep: 190 211 158;
-    --color-teal: 110 158 165;
-    --color-teal-soft: 42 66 68;
-    --color-teal-deep: 170 216 219;
-    --color-terracotta: 219 138 110;
-    --color-terracotta-soft: 92 54 42;
-    --color-terracotta-deep: 246 190 168;
-    --color-rose: 227 160 150;
-    --color-rose-soft: 88 58 54;
-    --color-rose-deep: 242 200 190;
-    --color-slate-soft: 140 158 174;
+    --color-cream: 11 31 23;           /* #0b1f17 page background */
+    --color-surface: 18 41 30;         /* #12291e */
+    --color-surface-soft: 24 52 39;
+    --color-ink: 239 255 245;
+    --color-muted: 169 199 184;        /* AA on dark surfaces */
+    --color-line: 42 74 58;
+    --color-sand: 111 140 124;
+    --color-onbright: 11 36 23;
+    --color-mustard: 198 242 78;       /* lime accent stays bright */
+    --color-mustard-soft: 42 61 30;
+    --color-olive: 22 199 132;         /* emerald primary/income */
+    --color-olive-soft: 23 59 42;
+    --color-olive-deep: 111 242 190;   /* emerald text on dark */
+    --color-teal: 22 199 132;          /* primary buttons glow emerald */
+    --color-teal-soft: 18 61 48;
+    --color-teal-deep: 143 232 195;
+    --color-terracotta: 255 107 87;    /* coral expense */
+    --color-terracotta-soft: 74 36 30;
+    --color-terracotta-deep: 255 154 138;
+    --color-rose: 255 154 138;
+    --color-rose-soft: 74 40 34;
+    --color-rose-deep: 255 184 168;
+    --color-slate-soft: 127 158 146;
     --shadow-color: 0 0 0;
     --bg-gradient:
-      radial-gradient(circle at top left, rgba(233, 180, 76, 0.14), transparent 34%),
-      radial-gradient(circle at top right, rgba(79, 124, 130, 0.18), transparent 30%),
-      linear-gradient(180deg, #241f19 0%, #1d1915 100%);
+      radial-gradient(circle at top left, rgba(198, 242, 78, 0.10), transparent 34%),
+      radial-gradient(circle at top right, rgba(22, 199, 132, 0.16), transparent 30%),
+      linear-gradient(180deg, #0e261b 0%, #0b1f17 100%);
+  }
+
+  /* Bright fills always carry dark text: white on lime/emerald/coral
+     fails AA, dark green passes in both modes. */
+  .bg-mustard,
+  .bg-olive,
+  .bg-terracotta,
+  .bg-mustard.text-white,
+  .bg-olive.text-white,
+  .bg-terracotta.text-white,
+  .dark .bg-teal,
+  .dark .bg-teal.text-white,
+  .dark .bg-slate-soft,
+  .dark .bg-slate-soft.text-white,
+  .bg-mustard .text-white,
+  .bg-olive .text-white,
+  .bg-terracotta .text-white,
+  .dark .bg-teal .text-white,
+  .dark .bg-rose .text-white,
+  .dark .bg-rose-deep,
+  .dark .bg-rose-deep.text-white,
+  .dark .bg-slate-soft .text-white {
+    color: rgb(var(--color-onbright));
   }
 
   html {
@@ -270,13 +297,13 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-terracotta) / 0.7);
+  background: rgb(var(--color-olive) / 0.7);
   background-clip: padding-box;
 }
 
 .focus-ring {
   @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
-  --tw-ring-color: rgb(var(--color-terracotta) / 0.75);
+  --tw-ring-color: rgb(var(--color-olive-deep) / 0.75);
   --tw-ring-offset-color: rgb(var(--color-cream));
 }
 

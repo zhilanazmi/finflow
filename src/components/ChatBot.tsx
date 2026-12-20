@@ -219,7 +219,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
               </div>
               <div className="bg-surface text-ink border border-line p-3 rounded-[18px] max-w-[85%] sm:max-w-[80%]">
                 <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-teal/30 border-t-[#4f7c82] rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-teal/30 border-t-[#16c784] rounded-full animate-spin"></div>
                   <p className="text-xs sm:text-sm text-muted font-semibold">Assistant sedang mengetik...</p>
                 </div>
               </div>

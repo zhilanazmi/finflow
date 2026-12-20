@@ -64,7 +64,7 @@ const Reports: React.FC = () => {
     .map(([category, amount]) => ({
       name: category,
       value: amount,
-      color: categories.find((c) => c.name === category)?.color || '#6B7280',
+      color: categories.find((c) => c.name === category)?.color || '#5F7A72',
     }))
     .sort((a, b) => b.value - a.value);
 
@@ -108,7 +108,7 @@ const Reports: React.FC = () => {
                     labelLine={false}
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                     outerRadius={100}
-                    fill="#8884d8"
+                    fill="#0E9F6E"
                     dataKey="value"
                     onClick={handleChartClick}
                     style={{ cursor: 'pointer' }}
@@ -128,9 +128,9 @@ const Reports: React.FC = () => {
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barChartData} margin={{ top: 20, right: 20, left: 10, bottom: 50 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#5f5649' }} angle={-35} textAnchor="end" height={70} />
-                  <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-line))" />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} angle={-35} textAnchor="end" height={70} />
+                  <YAxis tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="value" radius={[4, 4, 0, 0]} onClick={handleChartClick} style={{ cursor: 'pointer' }}>
                     {barChartData.map((entry, index) => (
@@ -258,14 +258,14 @@ const Reports: React.FC = () => {
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <RechartsLineChart data={lineChartData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#c8b79c" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5f5649' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#5f5649' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-line))" />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} />
+                <YAxis tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }} tickFormatter={(value) => formatCurrency(value).replace('Rp', 'Rp ')} />
                 <Tooltip content={<TrendTooltip />} />
                 <Legend />
-                <Line type="monotone" dataKey="income" stroke="#87986A" strokeWidth={3} name="Pemasukan" dot={{ fill: '#87986A', strokeWidth: 2, r: 6 }} activeDot={{ r: 8, fill: '#87986A' }} />
-                <Line type="monotone" dataKey="expenses" stroke="#CB6D51" strokeWidth={3} name="Pengeluaran" dot={{ fill: '#CB6D51', strokeWidth: 2, r: 6 }} activeDot={{ r: 8, fill: '#CB6D51' }} />
-                <Line type="monotone" dataKey="balance" stroke="#4F7C82" strokeWidth={2} strokeDasharray="5 5" name="Saldo Bersih" dot={{ fill: '#4F7C82', strokeWidth: 2, r: 4 }} />
+                <Line type="monotone" dataKey="income" stroke="#0E9F6E" strokeWidth={3} name="Pemasukan" dot={{ fill: '#0E9F6E', strokeWidth: 2, r: 6 }} activeDot={{ r: 8, fill: '#0E9F6E' }} />
+                <Line type="monotone" dataKey="expenses" stroke="#F04E3A" strokeWidth={3} name="Pengeluaran" dot={{ fill: '#F04E3A', strokeWidth: 2, r: 6 }} activeDot={{ r: 8, fill: '#F04E3A' }} />
+                <Line type="monotone" dataKey="balance" stroke="#12A97B" strokeWidth={2} strokeDasharray="5 5" name="Saldo Bersih" dot={{ fill: '#12A97B', strokeWidth: 2, r: 4 }} />
               </RechartsLineChart>
             </ResponsiveContainer>
           </div>
@@ -441,7 +441,7 @@ const Reports: React.FC = () => {
           <div className="soft-panel bg-surface max-w-4xl w-full max-h-[90vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-line bg-surface-soft">
               <div className="flex items-center space-x-4">
-                <div className="w-8 h-8 rounded-full border border-line" style={{ backgroundColor: pieChartData.find((item) => item.name === selectedCategory)?.color || '#6B7280' }} />
+                <div className="w-8 h-8 rounded-full border border-line" style={{ backgroundColor: pieChartData.find((item) => item.name === selectedCategory)?.color || '#5F7A72' }} />
                 <div>
                   <h3 className="text-2xl font-bold text-ink">{selectedCategory}</h3>
                   <p className="text-muted font-semibold">{getCategoryTransactions(selectedCategory).length} transaksi • {formatCurrency(getCategoryTransactions(selectedCategory).reduce((sum, t) => sum + t.amount, 0))}</p>
