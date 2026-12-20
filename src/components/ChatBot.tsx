@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, MessageCircle, Bot, RotateCcw } from 'lucide-react';
-import { getChatResponse } from '../lib/gemini';
+import { getChatResponse } from '../lib/assistant';
 import { ChatMessage } from '../types';
 
 interface ChatBotProps {
@@ -10,7 +10,7 @@ interface ChatBotProps {
 
 const defaultBotMessage: ChatMessage = {
   id: '1',
-  text: 'Halo! Saya FinFlow Assistant. Saya bisa bantu soal fitur aplikasi, laporan, dan pertanyaan keuangan dasar.',
+  text: 'Halo! Saya FinFlow Assistant. Tanyakan apa saja — soal fitur FinFlow, data keuangan Anda, atau topik lain.',
   sender: 'bot',
   timestamp: new Date(),
 };
@@ -135,6 +135,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
     { text: 'Tambah transaksi', query: 'Bagaimana cara menambahkan transaksi baru?' },
     { text: 'Lihat laporan', query: 'Bagaimana cara melihat laporan keuangan?' },
     { text: 'Analitik cerdas', query: 'Apa itu fitur Analitik Cerdas?' },
+    { text: 'Tanya apa saja', query: 'Beri saya tips mengatur keuangan bulanan yang realistis' },
   ];
 
   const financeChips = [
@@ -163,7 +164,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
             </div>
             <div>
               <h3 className="text-white font-bold text-sm sm:text-base">FinFlow Assistant</h3>
-              <p className="text-xs sm:text-xs text-teal-soft font-semibold">Tanya fitur, data, dan insight</p>
+              <p className="text-xs sm:text-xs text-teal-soft font-semibold">Tanya apa saja, dibantu AI</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
