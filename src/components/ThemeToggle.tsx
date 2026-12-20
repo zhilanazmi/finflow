@@ -8,7 +8,7 @@ const ThemeToggle: React.FC = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="neo-button flex h-[52px] w-[52px] items-center justify-center bg-[#fff8ea] text-[#221f1a] focus-ring"
+      className="soft-button flex h-[52px] w-[52px] items-center justify-center bg-surface text-ink focus-ring"
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
     >

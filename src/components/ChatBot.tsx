@@ -153,66 +153,66 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
   const renderChatWindow = () => {
     return (
       <div
-        className={`${position === 'floating' ? 'fixed bottom-44 lg:bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 animate-slide-up' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[55vh] sm:h-[560px] neo-panel bg-[#fff8ea] flex flex-col overflow-hidden`}
+        className={`${position === 'floating' ? 'fixed bottom-44 lg:bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 animate-slide-up' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[55vh] sm:h-[560px] soft-panel bg-surface flex flex-col overflow-hidden`}
       >
-        <div className="bg-[#4f7c82] p-3 sm:p-4 flex items-center justify-between border-b-[3px] border-[#221f1a]">
+        <div className="bg-teal p-3 sm:p-4 flex items-center justify-between border-b border-line">
           <div className="flex items-center space-x-2 sm:space-x-3">
-            <div className="relative neo-card bg-[#fff8ea] p-2 rounded-[14px]">
-              <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-[#221f1a]" />
-              <span className="absolute -bottom-1 -right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-[#87986a] border border-[#221f1a] rounded-full animate-pulse"></span>
+            <div className="relative soft-card bg-surface p-2 rounded-[14px]">
+              <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-ink" />
+              <span className="absolute -bottom-1 -right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-olive border border-line rounded-full animate-pulse"></span>
             </div>
             <div>
-              <h3 className="text-white font-black uppercase text-sm sm:text-base">FinFlow Assistant</h3>
-              <p className="text-[10px] sm:text-xs text-[#d9ecef] font-semibold">Tanya fitur, data, dan insight</p>
+              <h3 className="text-white font-bold text-sm sm:text-base">FinFlow Assistant</h3>
+              <p className="text-xs sm:text-xs text-teal-soft font-semibold">Tanya fitur, data, dan insight</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={resetChat} className="neo-button bg-[#f9d66f] p-2 text-[#221f1a] focus-ring" title="Reset chat">
+            <button onClick={resetChat} className="soft-button bg-mustard p-2 text-ink focus-ring" title="Reset chat">
               <RotateCcw className="w-4 h-4" />
             </button>
             {position === 'floating' && (
-              <button onClick={toggleChat} className="neo-button bg-[#f2c1af] p-2 text-[#221f1a] focus-ring">
+              <button onClick={toggleChat} className="soft-button bg-terracotta-soft p-2 text-ink focus-ring">
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 bg-[#f7edd9]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 bg-surface-soft">
           {messages.length > 0 ? (
             messages.map((message) => (
               <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {message.sender === 'bot' && (
-                  <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-[#4f7c82] border-[3px] border-[#221f1a] items-center justify-center mr-2 mt-1">
+                  <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-teal border border-line items-center justify-center mr-2 mt-1">
                     <Bot className="h-4 w-4 text-white" />
                   </div>
                 )}
-                <div className={`max-w-[85%] sm:max-w-[80%] p-3 rounded-[18px] text-sm border-[3px] border-[#221f1a] ${message.sender === 'user' ? 'bg-[#f9d66f] text-[#221f1a]' : 'bg-[#fff8ea] text-[#221f1a]'}`}>
+                <div className={`max-w-[85%] sm:max-w-[80%] p-3 rounded-[18px] text-sm border border-line ${message.sender === 'user' ? 'bg-mustard text-ink' : 'bg-surface text-ink'}`}>
                   <p className="text-xs sm:text-sm whitespace-pre-wrap break-words font-semibold">{message.text}</p>
-                  <p className="text-[10px] sm:text-xs mt-1 text-[#7b6d60] font-semibold">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                  <p className="text-xs sm:text-xs mt-1 text-muted font-semibold">{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                 </div>
                 {message.sender === 'user' && (
-                  <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-[#f9d66f] border-[3px] border-[#221f1a] items-center justify-center ml-2 mt-1">
-                    <span className="text-[#221f1a] text-xs font-black">U</span>
+                  <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-mustard border border-line items-center justify-center ml-2 mt-1">
+                    <span className="text-ink text-xs font-bold">U</span>
                   </div>
                 )}
               </div>
             ))
           ) : (
             <div className="text-center py-8">
-              <p className="text-[#7b6d60] text-sm font-semibold">Belum ada pesan. Mulai chat sekarang.</p>
+              <p className="text-muted text-sm font-semibold">Belum ada pesan. Mulai chat sekarang.</p>
             </div>
           )}
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-[#4f7c82] border-[3px] border-[#221f1a] items-center justify-center mr-2 mt-1">
+              <div className="hidden sm:flex flex-shrink-0 h-8 w-8 rounded-full bg-teal border border-line items-center justify-center mr-2 mt-1">
                 <Bot className="h-4 w-4 text-white" />
               </div>
-              <div className="bg-[#fff8ea] text-[#221f1a] border-[3px] border-[#221f1a] p-3 rounded-[18px] max-w-[85%] sm:max-w-[80%]">
+              <div className="bg-surface text-ink border border-line p-3 rounded-[18px] max-w-[85%] sm:max-w-[80%]">
                 <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-[#4f7c82]/30 border-t-[#4f7c82] rounded-full animate-spin"></div>
-                  <p className="text-xs sm:text-sm text-[#7b6d60] font-semibold">Assistant sedang mengetik...</p>
+                  <div className="w-4 h-4 border-2 border-teal/30 border-t-[#4f7c82] rounded-full animate-spin"></div>
+                  <p className="text-xs sm:text-sm text-muted font-semibold">Assistant sedang mengetik...</p>
                 </div>
               </div>
             </div>
@@ -221,20 +221,20 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
         </div>
 
         {messages.length <= 2 && !isLoading && (
-          <div className="px-3 sm:px-4 py-3 border-t-[3px] border-[#221f1a] bg-[#fff4d6]">
-            <p className="text-[10px] sm:text-xs text-[#7b6d60] mb-2 font-black uppercase tracking-[0.12em]">Mulai cepat</p>
+          <div className="px-3 sm:px-4 py-3 border-t border-line bg-surface-soft">
+            <p className="text-xs sm:text-xs text-muted mb-2 font-bold tracking-normal">Mulai cepat</p>
             <div className="flex flex-wrap gap-2 mb-3">
               {suggestionChips.map((chip, index) => (
-                <button key={index} onClick={() => handleSuggestionClick(chip.query)} className="neo-button text-[10px] sm:text-xs bg-[#d7e6df] text-[#221f1a] px-3 py-1.5 font-black uppercase">
+                <button key={index} onClick={() => handleSuggestionClick(chip.query)} className="soft-button text-xs sm:text-xs bg-teal-soft text-ink px-3 py-1.5 font-bold ">
                   {chip.text}
                 </button>
               ))}
             </div>
 
-            <p className="text-[10px] sm:text-xs text-[#7b6d60] mb-2 font-black uppercase tracking-[0.12em]">Tanya data</p>
+            <p className="text-xs sm:text-xs text-muted mb-2 font-bold tracking-normal">Tanya data</p>
             <div className="flex flex-wrap gap-2">
               {financeChips.map((chip, index) => (
-                <button key={index} onClick={() => handleSuggestionClick(chip.query)} className="neo-button text-[10px] sm:text-xs bg-[#f9d66f] text-[#221f1a] px-3 py-1.5 font-black uppercase">
+                <button key={index} onClick={() => handleSuggestionClick(chip.query)} className="soft-button text-xs sm:text-xs bg-mustard text-ink px-3 py-1.5 font-bold ">
                   {chip.text}
                 </button>
               ))}
@@ -242,26 +242,26 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
           </div>
         )}
 
-        <div className="p-3 border-t-[3px] border-[#221f1a] bg-[#fff8ea]">
+        <div className="p-3 border-t border-line bg-surface">
           <div className="flex items-center space-x-2">
             <input
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyDown={handleKeyPress}
               placeholder="Tanyakan sesuatu..."
-              className="neo-input flex-1 p-3 text-sm font-semibold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none"
+              className="soft-input flex-1 p-3 text-sm font-semibold text-ink placeholder:text-muted focus:outline-none"
             />
             <button
               onClick={handleSendMessage}
               disabled={!inputMessage.trim() || isLoading}
-              className={`neo-button p-3 ${!inputMessage.trim() || isLoading ? 'bg-[#c8b79c] text-[#5f5649] opacity-70 cursor-not-allowed' : 'bg-[#4f7c82] text-white'}`}
+              className={`soft-button p-3 ${!inputMessage.trim() || isLoading ? 'bg-sand text-muted opacity-70 cursor-not-allowed' : 'bg-teal text-white'}`}
             >
               <Send className="w-4 h-4" />
             </button>
           </div>
           <div className="mt-2 flex justify-between items-center">
-            <p className="text-[10px] sm:text-xs text-[#7b6d60] font-semibold">Powered by Gemini AI</p>
-            <button onClick={resetChat} className="text-[10px] sm:text-xs text-[#8e5a3c] hover:text-[#221f1a] font-black uppercase">Reset Chat</button>
+            <p className="text-xs sm:text-xs text-muted font-semibold">Powered by Gemini AI</p>
+            <button onClick={resetChat} className="text-xs sm:text-xs text-terracotta-deep hover:text-ink font-bold ">Reset Chat</button>
           </div>
         </div>
       </div>
@@ -274,7 +274,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
     <div className="fixed bottom-28 lg:bottom-6 right-24 z-50">
       <button
         onClick={toggleChat}
-        className={`flex items-center justify-center p-3 sm:p-4 rounded-full border-[3px] border-[#221f1a] shadow-[4px_4px_0_0_#221f1a] transition-all duration-300 ${isOpen ? 'bg-[#cb6d51]' : 'bg-[#4f7c82]'}`}
+        className={`flex items-center justify-center p-3 sm:p-4 rounded-full border border-line shadow-soft-sm transition-all duration-300 ${isOpen ? 'bg-terracotta' : 'bg-teal'}`}
         aria-label="Chat dengan Asisten AI"
       >
         {isOpen ? (
@@ -282,7 +282,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
         ) : (
           <div className="relative">
             <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-[#87986a] border border-[#221f1a] rounded-full animate-pulse"></span>
+            <span className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-olive border border-line rounded-full animate-pulse"></span>
           </div>
         )}
       </button>

@@ -18,22 +18,22 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
     {
       label: 'Tambah Pengeluaran',
       icon: TrendingDown,
-      className: 'bg-[#cb6d51]',
-      panel: 'bg-[#f2c1af]',
+      className: 'bg-terracotta',
+      panel: 'bg-terracotta-soft',
       onClick: onAddExpense,
     },
     {
       label: 'Tambah Pemasukan',
       icon: TrendingUp,
-      className: 'bg-[#87986a]',
-      panel: 'bg-[#dfe8c9]',
+      className: 'bg-olive',
+      panel: 'bg-olive-soft',
       onClick: onAddIncome,
     },
     {
       label: 'Transfer Dana',
       icon: ArrowRightLeft,
-      className: 'bg-[#4f7c82]',
-      panel: 'bg-[#d7e6df]',
+      className: 'bg-teal',
+      panel: 'bg-teal-soft',
       onClick: onTransfer,
     },
   ];
@@ -54,10 +54,10 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
                 <button
                   key={action.label}
                   onClick={() => handleActionClick(action.onClick)}
-                  className={`group inline-flex items-center gap-3 rounded-[18px] border-[3px] border-[#221f1a] ${action.panel} px-4 py-3 text-sm font-black uppercase text-[#221f1a] shadow-[4px_4px_0_0_#221f1a] transition-all duration-200 hover:-translate-y-[1px]`}
+                  className={`group inline-flex items-center gap-3 rounded-[18px] border border-line ${action.panel} px-4 py-3 text-sm font-bold text-ink shadow-soft-sm transition-all duration-200 hover:-translate-y-0.5`}
                 >
                   <span>{action.label}</span>
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-[14px] border-[3px] border-[#221f1a] ${action.className}`}>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-[14px] border border-line ${action.className}`}>
                     <Icon className="w-5 h-5 text-white transition-transform duration-200 group-hover:scale-110" />
                   </span>
                 </button>
@@ -68,11 +68,11 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
 
         <button
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[#221f1a] shadow-[4px_4px_0_0_#221f1a] transition-all duration-300 ${isOpen ? 'bg-[#cb6d51]' : 'bg-[#f9d66f]'}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-full border border-line shadow-soft-sm transition-all duration-300 ${isOpen ? 'bg-terracotta' : 'bg-mustard'}`}
           aria-label="Buka aksi cepat"
           aria-expanded={isOpen}
         >
-          {isOpen ? <X className="w-6 h-6 text-white" /> : <Plus className="w-6 h-6 text-[#221f1a]" />}
+          {isOpen ? <X className="w-6 h-6 text-white" /> : <Plus className="w-6 h-6 text-ink" />}
         </button>
       </div>
     </div>

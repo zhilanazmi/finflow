@@ -86,27 +86,27 @@ const IconPicker: React.FC<IconPickerProps> = ({ selectedIcon, onIconSelect, onC
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#221f1a]/60 p-4">
-      <div className="neo-panel bg-[#fff8ea] w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between p-6 border-b-[3px] border-[#221f1a] bg-[#f7ebd3]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 dark:bg-black/70 p-4">
+      <div className="soft-panel bg-surface w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-soft">
+        <div className="flex items-center justify-between p-6 border-b border-line bg-surface-soft">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8e5a3c]">Icon Board</p>
-            <h3 className="text-2xl font-black uppercase text-[#221f1a]">Pilih Ikon</h3>
+            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Icon Board</p>
+            <h3 className="text-2xl font-bold text-ink">Pilih Ikon</h3>
           </div>
-          <button onClick={onClose} className="neo-button bg-[#f2c1af] p-2 text-[#221f1a] focus-ring">
+          <button onClick={onClose} className="soft-button bg-terracotta-soft p-2 text-ink focus-ring">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 border-b-[3px] border-[#221f1a] space-y-4 bg-[#fff4d6]">
+        <div className="p-6 border-b border-line space-y-4 bg-surface-soft">
           <div className="relative">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 p-1.5 bg-[#f5e8cb] border-[2px] border-[#221f1a] rounded-[10px]"><Search className="text-[#5f5649] w-4 h-4" /></div>
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 p-1.5 bg-surface-soft border border-line rounded-[10px]"><Search className="text-muted w-4 h-4" /></div>
             <input
               type="text"
               placeholder="Cari ikon..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="neo-input w-full pl-14 pr-4 py-3 text-base font-bold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none"
+              className="soft-input w-full pl-14 pr-4 py-3 text-base font-bold text-ink placeholder:text-muted focus:outline-none"
             />
           </div>
 
@@ -114,22 +114,22 @@ const IconPicker: React.FC<IconPickerProps> = ({ selectedIcon, onIconSelect, onC
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="neo-input w-full px-4 py-3 text-base font-bold text-[#221f1a] appearance-none cursor-pointer focus:outline-none"
+              className="soft-input w-full px-4 py-3 text-base font-bold text-ink appearance-none cursor-pointer focus:outline-none"
             >
               {Object.entries(iconCategories).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
               ))}
             </select>
-            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649] pointer-events-none" />
+            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted pointer-events-none" />
           </div>
         </div>
 
-        <div className="p-6 max-h-96 overflow-y-auto bg-[#fff8ea]">
+        <div className="p-6 max-h-96 overflow-y-auto bg-surface">
           {filteredIcons.length === 0 ? (
             <div className="text-center py-12">
-              <Search className="w-16 h-16 text-[#b8aa96] mx-auto mb-4" />
-              <h4 className="text-xl font-black uppercase text-[#5f5649] mb-2">Tidak ada ikon</h4>
-              <p className="text-[#7b6d60] font-semibold">Coba ubah kata kunci atau kategori.</p>
+              <Search className="w-16 h-16 text-sand mx-auto mb-4" />
+              <h4 className="text-xl font-bold text-muted mb-2">Tidak ada ikon</h4>
+              <p className="text-muted font-semibold">Coba ubah kata kunci atau kategori.</p>
             </div>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
@@ -143,12 +143,12 @@ const IconPicker: React.FC<IconPickerProps> = ({ selectedIcon, onIconSelect, onC
                       onIconSelect(iconData.name);
                       onClose();
                     }}
-                    className={`flex flex-col items-center justify-center p-3 rounded-[16px] border-[3px] transition-all duration-200 group ${isSelected ? 'border-[#221f1a] bg-[#d7e6df] text-[#221f1a] shadow-[4px_4px_0_0_#221f1a]' : 'border-[#221f1a] bg-[#fff4d6] text-[#5f5649]'}`}
+                    className={`flex flex-col items-center justify-center p-3 rounded-[16px] border transition-all duration-200 group ${isSelected ? 'border-line bg-teal-soft text-ink shadow-soft-sm' : 'border-line bg-surface-soft text-muted'}`}
                     style={{ animationDelay: `${index * 20}ms` }}
                     title={iconData.label}
                   >
                     <IconComponent className="w-6 h-6 mb-1" />
-                    <span className="text-[10px] font-black text-center leading-tight uppercase">{iconData.label}</span>
+                    <span className="text-xs font-bold text-center leading-tight ">{iconData.label}</span>
                   </button>
                 );
               })}
@@ -156,9 +156,9 @@ const IconPicker: React.FC<IconPickerProps> = ({ selectedIcon, onIconSelect, onC
           )}
         </div>
 
-        <div className="p-6 border-t-[3px] border-[#221f1a] bg-[#f7ebd3] flex items-center justify-between gap-4">
-          <p className="text-sm font-semibold text-[#5f5649]">{filteredIcons.length} ikon tersedia</p>
-          <button onClick={onClose} className="neo-button px-6 py-2 bg-[#6d7d8c] text-white font-black uppercase">Tutup</button>
+        <div className="p-6 border-t border-line bg-surface-soft flex items-center justify-between gap-4">
+          <p className="text-sm font-semibold text-muted">{filteredIcons.length} ikon tersedia</p>
+          <button onClick={onClose} className="soft-button px-6 py-2 bg-slate-soft text-white font-bold ">Tutup</button>
         </div>
       </div>
     </div>

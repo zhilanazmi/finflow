@@ -182,19 +182,19 @@ const TransactionList: React.FC = () => {
 
   const getTransactionColor = (type: string) => {
     switch (type) {
-      case 'income': return 'bg-[#87986a]';
-      case 'expense': return 'bg-[#cb6d51]';
-      case 'transfer': return 'bg-[#4f7c82]';
-      default: return 'bg-[#c8b79c]';
+      case 'income': return 'bg-olive';
+      case 'expense': return 'bg-terracotta';
+      case 'transfer': return 'bg-teal';
+      default: return 'bg-sand';
     }
   };
 
   const getAmountColor = (type: string) => {
     switch (type) {
-      case 'income': return 'text-[#4a6337]';
-      case 'expense': return 'text-[#9b4a33]';
-      case 'transfer': return 'text-[#2b5c61]';
-      default: return 'text-[#5f5649]';
+      case 'income': return 'text-olive-deep';
+      case 'expense': return 'text-terracotta-deep';
+      case 'transfer': return 'text-teal-deep';
+      default: return 'text-muted';
     }
   };
 
@@ -212,11 +212,11 @@ const TransactionList: React.FC = () => {
     return (
       <div className="space-y-8">
         <div className="animate-pulse">
-          <div className="h-8 bg-[#eadfc7] rounded w-1/3 mb-4"></div>
-          <div className="h-20 bg-[#eadfc7] rounded-[24px] mb-6"></div>
+          <div className="h-8 bg-surface-soft rounded w-1/3 mb-4"></div>
+          <div className="h-20 bg-surface-soft rounded-[24px] mb-6"></div>
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 bg-[#eadfc7] rounded-[20px]"></div>
+              <div key={i} className="h-20 bg-surface-soft rounded-[20px]"></div>
             ))}
           </div>
         </div>
@@ -225,40 +225,40 @@ const TransactionList: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 text-[#221f1a]">
+    <div className="space-y-6 sm:space-y-8 text-ink">
       {/* Header */}
       <div className="fade-in">
         <div className="flex items-center space-x-3 sm:space-x-4 mb-4">
-          <div className="neo-card bg-[#cb6d51] p-3 sm:p-4 rounded-[20px]">
+          <div className="soft-card bg-terracotta p-3 sm:p-4 rounded-[20px]">
             <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Scan Board</p>
-            <h2 className="text-2xl sm:text-4xl lg:text-3xl font-black uppercase tracking-tight">Riwayat Transaksi</h2>
-            <p className="text-base sm:text-lg lg:text-base font-semibold text-[#5f5649]">Info penting dibuat gampang discan: nominal, jenis, akun, tanggal.</p>
+            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Scan Board</p>
+            <h2 className="text-2xl sm:text-4xl lg:text-3xl font-bold tracking-tight">Riwayat Transaksi</h2>
+            <p className="text-base sm:text-lg lg:text-base font-semibold text-muted">Info penting dibuat gampang discan: nominal, jenis, akun, tanggal.</p>
           </div>
         </div>
       </div>
 
       {/* Search & Filter */}
-      <div className="neo-panel bg-[#fff4d6] p-4 sm:p-6 lg:p-8 fade-in" style={{ animationDelay: '100ms' }}>
+      <div className="soft-panel bg-surface-soft p-4 sm:p-6 lg:p-8 fade-in" style={{ animationDelay: '100ms' }}>
         <div className="grid gap-4 lg:grid-cols-[1.4fr_auto] lg:items-end">
           <div>
-            <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">Cari Cepat</label>
+            <label className="block text-sm font-bold tracking-normal text-muted mb-3">Cari Cepat</label>
             <div className="relative">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-[#5f5649] w-5 h-5" />
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-muted w-5 h-5" />
               <input
                 type="text"
                 placeholder="Cari transaksi, kategori, atau akun..."
                 value={searchTerm}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="neo-input w-full pl-14 pr-5 py-4 text-base sm:text-lg font-bold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none"
+                className="soft-input w-full pl-14 pr-5 py-4 text-base sm:text-lg font-bold text-ink placeholder:text-muted focus:outline-none"
               />
             </div>
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="neo-button sm:hidden w-full flex items-center justify-between py-3 px-4 bg-[#fff8ea] text-[#221f1a] font-black mb-1"
+            className="soft-button sm:hidden w-full flex items-center justify-between py-3 px-4 bg-surface text-ink font-bold mb-1"
           >
             <div className="flex items-center space-x-3">
               <Filter className="w-4 h-4" />
@@ -270,8 +270,8 @@ const TransactionList: React.FC = () => {
         <div className={`${showFilters ? 'block' : 'hidden'} sm:block mt-4`}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-2">Filter Jenis</label>
-              <select value={filterType} onChange={(e) => handleFilterChange(e.target.value as any)} className="neo-input w-full px-4 py-4 text-base font-bold text-[#221f1a] appearance-none focus:outline-none">
+              <label className="block text-sm font-bold tracking-normal text-muted mb-2">Filter Jenis</label>
+              <select value={filterType} onChange={(e) => handleFilterChange(e.target.value as any)} className="soft-input w-full px-4 py-4 text-base font-bold text-ink appearance-none focus:outline-none">
                 <option value="all">Semua Jenis</option>
                 <option value="income">Pemasukan Saja</option>
                 <option value="expense">Pengeluaran Saja</option>
@@ -279,8 +279,8 @@ const TransactionList: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-2">Urutkan</label>
-              <select value={sortBy} onChange={(e) => handleSortChange(e.target.value as any)} className="neo-input w-full px-4 py-4 text-base font-bold text-[#221f1a] appearance-none focus:outline-none">
+              <label className="block text-sm font-bold tracking-normal text-muted mb-2">Urutkan</label>
+              <select value={sortBy} onChange={(e) => handleSortChange(e.target.value as any)} className="soft-input w-full px-4 py-4 text-base font-bold text-ink appearance-none focus:outline-none">
                 <option value="date">Tanggal Terbaru</option>
                 <option value="amount">Jumlah Terbesar</option>
               </select>
@@ -290,24 +290,24 @@ const TransactionList: React.FC = () => {
       </div>
 
       {/* Transaction List */}
-      <div className="neo-panel bg-[#fff8ea] overflow-hidden fade-in" style={{ animationDelay: '200ms' }}>
-        <div className="p-4 sm:p-6 lg:p-8 border-b-[3px] border-[#221f1a] bg-[#f7ebd3] flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="soft-panel bg-surface overflow-hidden fade-in" style={{ animationDelay: '200ms' }}>
+        <div className="p-4 sm:p-6 lg:p-8 border-b border-line bg-surface-soft flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8e5a3c]">Hasil Filter</p>
-            <h3 className="text-lg sm:text-2xl font-black uppercase text-[#221f1a]">{filteredTransactions.length} Transaksi</h3>
+            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Hasil Filter</p>
+            <h3 className="text-lg sm:text-2xl font-bold text-ink">{filteredTransactions.length} Transaksi</h3>
           </div>
-          <div className="neo-card bg-[#f9d66f] px-4 py-3 text-sm font-black text-[#221f1a] self-start md:self-auto">
+          <div className="soft-card bg-mustard px-4 py-3 text-sm font-bold text-ink self-start md:self-auto">
             Prioritas baca: nominal → deskripsi → akun → tanggal
           </div>
         </div>
 
         {filteredTransactions.length === 0 ? (
           <div className="text-center py-12 sm:py-16 px-4 sm:px-6">
-            <div className="w-16 h-16 sm:w-24 sm:h-24 border-[3px] border-[#221f1a] bg-[#f5e8cb] rounded-[24px] flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Calendar className="w-8 h-8 sm:w-12 sm:h-12 text-[#7b6d60]" />
+            <div className="w-16 h-16 sm:w-24 sm:h-24 border border-line bg-surface-soft rounded-[24px] flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <Calendar className="w-8 h-8 sm:w-12 sm:h-12 text-muted" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-black uppercase text-[#221f1a] mb-2 sm:mb-3">Tidak ada transaksi ditemukan</h3>
-            <p className="text-base sm:text-lg font-semibold text-[#6f6659] max-w-md mx-auto">
+            <h3 className="text-xl sm:text-2xl font-bold text-ink mb-2 sm:mb-3">Tidak ada transaksi ditemukan</h3>
+            <p className="text-base sm:text-lg font-semibold text-muted max-w-md mx-auto">
               {searchTerm || filterType !== 'all' ? 'Coba ubah pencarian atau filter.' : 'Mulai dengan menambahkan transaksi pertama Anda.'}
             </p>
           </div>
@@ -316,22 +316,22 @@ const TransactionList: React.FC = () => {
             {paginatedTransactions.map((transaction, index) => (
               <div
                 key={transaction.id}
-                className="neo-card bg-[#fff8ea] p-4 sm:p-5 group"
+                className="soft-card bg-surface p-4 sm:p-5 group"
                 style={{ animationDelay: `${Math.min(300 + index * 50, 800)}ms` }}
               >
                 {/* Mobile layout */}
                 <div className="sm:hidden">
                   <div className="flex items-start justify-between mb-3 gap-3">
                     <div className="flex items-start space-x-3 min-w-0 flex-1">
-                      <div className={`w-12 h-12 rounded-[16px] border-[3px] border-[#221f1a] flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
+                      <div className={`w-12 h-12 rounded-[16px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
                         {getTransactionIcon(transaction.type)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-black text-[#221f1a] text-base truncate mb-1 uppercase">{transaction.description}</h4>
+                        <h4 className="font-bold text-ink text-base truncate mb-1 ">{transaction.description}</h4>
                         <div className="space-y-1 text-sm">
-                          <div className="font-semibold text-[#5f5649]">{transaction.category}</div>
-                          <div className="flex items-center gap-2 text-[#7b6d60]"><Wallet className="w-3 h-3 shrink-0" /><span className="font-semibold truncate">{getAccountDisplayText(transaction)}</span></div>
-                          <div className="flex items-center gap-2 text-[#7b6d60]"><Calendar className="w-3 h-3 shrink-0" /><span className="font-semibold">{formatDate(transaction.date)}</span></div>
+                          <div className="font-semibold text-muted">{transaction.category}</div>
+                          <div className="flex items-center gap-2 text-muted"><Wallet className="w-3 h-3 shrink-0" /><span className="font-semibold truncate">{getAccountDisplayText(transaction)}</span></div>
+                          <div className="flex items-center gap-2 text-muted"><Calendar className="w-3 h-3 shrink-0" /><span className="font-semibold">{formatDate(transaction.date)}</span></div>
                         </div>
                       </div>
                     </div>
@@ -339,7 +339,7 @@ const TransactionList: React.FC = () => {
                       {transaction.type !== 'transfer' && (
                         <button
                           onClick={() => handleEditOpen(transaction)}
-                          className="neo-button bg-[#d7e6df] p-2 text-[#221f1a] focus-ring"
+                          className="soft-button bg-teal-soft p-2 text-ink focus-ring"
                           title="Edit transaksi"
                           aria-label={`Edit ${transaction.description}`}
                         >
@@ -348,7 +348,7 @@ const TransactionList: React.FC = () => {
                       )}
                       <button
                         onClick={() => handleDelete(transaction.id, transaction.description)}
-                        className="neo-button bg-[#f2c1af] p-2 text-[#221f1a] focus-ring"
+                        className="soft-button bg-terracotta-soft p-2 text-ink focus-ring"
                         title="Hapus transaksi"
                         aria-label={`Hapus ${transaction.description}`}
                       >
@@ -357,7 +357,7 @@ const TransactionList: React.FC = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`text-xl font-black ${getAmountColor(transaction.type)}`}>
+                    <span className={`text-xl font-bold ${getAmountColor(transaction.type)}`}>
                       {getAmountPrefix(transaction.type)}{formatCurrency(transaction.amount)}
                     </span>
                   </div>
@@ -366,12 +366,12 @@ const TransactionList: React.FC = () => {
                 {/* Desktop layout */}
                 <div className="hidden sm:flex items-center justify-between gap-5">
                   <div className="flex items-center space-x-4 lg:space-x-6 min-w-0 flex-1">
-                    <div className={`w-12 h-12 lg:w-16 lg:h-16 rounded-[18px] border-[3px] border-[#221f1a] flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
+                    <div className={`w-12 h-12 lg:w-16 lg:h-16 rounded-[18px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
                       {getTransactionIcon(transaction.type)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-black text-[#221f1a] text-lg lg:text-xl truncate mb-2 uppercase">{transaction.description}</h4>
-                      <div className="flex flex-col lg:flex-row lg:items-center lg:space-x-4 text-[#7b6d60]">
+                      <h4 className="font-bold text-ink text-lg lg:text-xl truncate mb-2 ">{transaction.description}</h4>
+                      <div className="flex flex-col lg:flex-row lg:items-center lg:space-x-4 text-muted">
                         <div className="font-semibold mb-1 lg:mb-0">{transaction.category}</div>
                         <div className="flex items-center space-x-2 mb-1 lg:mb-0">
                           <Wallet className="w-4 h-4" />
@@ -387,14 +387,14 @@ const TransactionList: React.FC = () => {
 
                   <div className="flex items-center space-x-3 lg:space-x-4 shrink-0">
                     <div className="text-right">
-                      <span className={`text-xl lg:text-2xl font-black ${getAmountColor(transaction.type)}`}>
+                      <span className={`text-xl lg:text-2xl font-bold ${getAmountColor(transaction.type)}`}>
                         {getAmountPrefix(transaction.type)}{formatCurrency(transaction.amount)}
                       </span>
                     </div>
                     {transaction.type !== 'transfer' && (
                       <button
                         onClick={() => handleEditOpen(transaction)}
-                        className="neo-button bg-[#d7e6df] p-2 lg:p-3 text-[#221f1a] focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                        className="soft-button bg-teal-soft p-2 lg:p-3 text-ink focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                         title="Edit transaksi"
                         aria-label={`Edit ${transaction.description}`}
                       >
@@ -403,7 +403,7 @@ const TransactionList: React.FC = () => {
                     )}
                     <button
                       onClick={() => handleDelete(transaction.id, transaction.description)}
-                      className="neo-button bg-[#f2c1af] p-2 lg:p-3 text-[#221f1a] focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                      className="soft-button bg-terracotta-soft p-2 lg:p-3 text-ink focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                       title="Hapus transaksi"
                       aria-label={`Hapus ${transaction.description}`}
                     >
@@ -419,12 +419,12 @@ const TransactionList: React.FC = () => {
               <div className="pt-4 text-center">
                 <button
                   onClick={handleLoadMore}
-                  className="neo-button bg-[#f9d66f] px-8 py-4 text-[#221f1a] font-black uppercase tracking-[0.08em] inline-flex items-center gap-3"
+                  className="soft-button bg-mustard px-8 py-4 text-ink font-bold tracking-normal inline-flex items-center gap-3"
                 >
                   <span>Muat {Math.min(ITEMS_PER_PAGE, filteredTransactions.length - visibleCount)} Lagi</span>
                   <ChevronRight className="w-5 h-5" />
                 </button>
-                <p className="mt-3 text-sm font-semibold text-[#7b6d60]">
+                <p className="mt-3 text-sm font-semibold text-muted">
                   Menampilkan {paginatedTransactions.length} dari {filteredTransactions.length} transaksi
                 </p>
               </div>
@@ -442,7 +442,7 @@ const TransactionList: React.FC = () => {
         showCloseButton={true}
         titleIcon={
           editingTransaction && (
-            <div className={`w-8 h-8 rounded-[10px] border-[2px] border-[#221f1a] flex items-center justify-center text-white shrink-0 ${getTransactionColor(editingTransaction.type)}`}>
+            <div className={`w-8 h-8 rounded-[10px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(editingTransaction.type)}`}>
               <Pencil className="w-3.5 h-3.5" />
             </div>
           )
@@ -452,13 +452,13 @@ const TransactionList: React.FC = () => {
           <form onSubmit={handleEditSubmit} className="px-4 pt-3 pb-4 space-y-2.5">
             {/* Amount - prominent */}
             <div>
-              <label className="text-[10px] font-black uppercase tracking-[0.1em] text-[#7b6d60] mb-1 block">Jumlah</label>
+              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Jumlah</label>
               <input
                 type="text"
                 inputMode="numeric"
                 value={editDisplayAmount}
                 onChange={(e) => handleEditAmountChange(e.target.value)}
-                className="neo-input w-full px-3 py-2 text-base font-black text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none"
+                className="soft-input w-full px-3 py-2 text-base font-bold text-ink placeholder:text-muted focus:outline-none"
                 placeholder="0"
                 required
               />
@@ -467,11 +467,11 @@ const TransactionList: React.FC = () => {
             {/* Akun & Kategori */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-black uppercase tracking-[0.1em] text-[#7b6d60] mb-1 block">Akun</label>
+                <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Akun</label>
                 <select
                   value={editForm.accountId}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, accountId: e.target.value }))}
-                  className="neo-input w-full px-2.5 py-2 text-xs font-bold text-[#221f1a] appearance-none focus:outline-none"
+                  className="soft-input w-full px-2.5 py-2 text-xs font-bold text-ink appearance-none focus:outline-none"
                   required
                 >
                   <option value="">Pilih</option>
@@ -481,11 +481,11 @@ const TransactionList: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-black uppercase tracking-[0.1em] text-[#7b6d60] mb-1 block">Kategori</label>
+                <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Kategori</label>
                 <select
                   value={editForm.category}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
-                  className="neo-input w-full px-2.5 py-2 text-xs font-bold text-[#221f1a] appearance-none focus:outline-none"
+                  className="soft-input w-full px-2.5 py-2 text-xs font-bold text-ink appearance-none focus:outline-none"
                   required
                 >
                   <option value="">Pilih</option>
@@ -498,12 +498,12 @@ const TransactionList: React.FC = () => {
 
             {/* Deskripsi */}
             <div>
-              <label className="text-[10px] font-black uppercase tracking-[0.1em] text-[#7b6d60] mb-1 block">Deskripsi</label>
+              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Deskripsi</label>
               <input
                 type="text"
                 value={editForm.description}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                className="neo-input w-full px-3 py-2 text-xs font-bold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none"
+                className="soft-input w-full px-3 py-2 text-xs font-bold text-ink placeholder:text-muted focus:outline-none"
                 placeholder="Deskripsi"
                 required
               />
@@ -511,22 +511,22 @@ const TransactionList: React.FC = () => {
 
             {/* Tanggal */}
             <div>
-              <label className="text-[10px] font-black uppercase tracking-[0.1em] text-[#7b6d60] mb-1 block">Tanggal</label>
+              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Tanggal</label>
               <input
                 type="date"
                 value={editForm.date}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, date: e.target.value }))}
-                className="neo-input w-full px-3 py-2 text-xs font-bold text-[#221f1a] focus:outline-none"
+                className="soft-input w-full px-3 py-2 text-xs font-bold text-ink focus:outline-none"
                 required
               />
             </div>
 
             {/* Buttons */}
             <div className="flex gap-2 pt-1">
-              <button type="button" onClick={handleEditClose} className="neo-button flex-1 py-2.5 bg-[#f5e8cb] text-[#221f1a] font-black uppercase text-xs">
+              <button type="button" onClick={handleEditClose} className="soft-button flex-1 py-2.5 bg-surface-soft text-ink font-bold text-xs">
                 Batal
               </button>
-              <button type="submit" disabled={isEditSubmitting} className="neo-button flex-1 py-2.5 bg-[#4f7c82] text-[#fff8ea] font-black uppercase text-xs disabled:opacity-50">
+              <button type="submit" disabled={isEditSubmitting} className="soft-button flex-1 py-2.5 bg-teal text-white font-bold text-xs disabled:opacity-50">
                 {isEditSubmitting ? (
                   <div className="flex items-center justify-center gap-1.5">
                     <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -137,20 +137,20 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
   const selectedAccount = accounts.find((acc) => acc.id === formData.accountId);
 
   const inputBase =
-    'neo-input w-full px-5 py-4 text-base font-bold text-[#221f1a] placeholder:text-[#8a7e70] focus:outline-none';
+    'soft-input w-full px-5 py-4 text-base font-bold text-ink placeholder:text-muted focus:outline-none';
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="neo-panel bg-[#fff4d6] p-6 sm:p-8 lg:p-10 slide-in">
+      <div className="soft-panel bg-surface-soft p-6 sm:p-8 lg:p-10 slide-in">
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="neo-card bg-[#f9d66f] p-4 rounded-[22px]">
-              <Plus className="w-8 h-8 text-[#221f1a]" />
+            <div className="soft-card bg-mustard p-4 rounded-[22px]">
+              <Plus className="w-8 h-8 text-ink" />
             </div>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8e5a3c]">Input Board</p>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase leading-none text-[#221f1a]">Tambah Transaksi</h2>
-              <p className="mt-2 max-w-2xl text-sm sm:text-base font-semibold text-[#665d53]">
+              <p className="text-xs font-bold tracking-normal text-terracotta-deep">Input Board</p>
+              <h2 className="text-3xl sm:text-4xl font-bold leading-none text-ink">Tambah Transaksi</h2>
+              <p className="mt-2 max-w-2xl text-sm sm:text-base font-semibold text-muted">
                 Catat pemasukan atau pengeluaran dengan cepat. Fokus ke field penting. Baca saldo sebelum simpan.
               </p>
             </div>
@@ -160,7 +160,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
             <button
               type="button"
               onClick={() => onNavigate('help')}
-              className="neo-button bg-[#4f7c82] px-5 py-3 text-[#fff8ea] font-black uppercase tracking-[0.08em] focus-ring flex items-center gap-2 self-start"
+              className="soft-button bg-teal px-5 py-3 text-white font-bold tracking-normal focus-ring flex items-center gap-2 self-start"
               title="Buka Panduan Cara Tambah Transaksi"
             >
               <HelpCircle className="w-5 h-5" />
@@ -170,24 +170,24 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-7">
-          <div className="neo-card bg-[#f7ebd3] p-5 sm:p-6 fade-in">
-            <label className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-4">Jenis Transaksi</label>
+          <div className="soft-card bg-surface-soft p-5 sm:p-6 fade-in">
+            <label className="block text-sm font-bold tracking-normal text-muted mb-4">Jenis Transaksi</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, type: 'expense', category: '', accountId: '' })}
-                className={`rounded-[20px] border-[3px] px-5 py-5 text-left transition-all duration-200 focus-ring ${
+                className={`rounded-[20px] border px-5 py-5 text-left transition-all duration-200 focus-ring ${
                   formData.type === 'expense'
-                    ? 'border-[#221f1a] bg-[#e7896e] text-[#221f1a] shadow-[6px_6px_0_0_#221f1a] -translate-y-[2px]'
-                    : 'border-[#221f1a] bg-[#fff8ea] text-[#221f1a] shadow-[4px_4px_0_0_#221f1a] hover:-translate-y-[2px]'
+                    ? 'border-line bg-terracotta text-ink shadow-soft-sm -translate-y-0.5'
+                    : 'border-line bg-surface text-ink shadow-soft-sm hover:-translate-y-0.5'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-[16px] border-[3px] border-[#221f1a] bg-[#fff8ea] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-[16px] border border-line bg-surface flex items-center justify-center">
                     <Minus className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-lg font-black uppercase">Pengeluaran</p>
+                    <p className="text-lg font-bold ">Pengeluaran</p>
                     <p className="text-sm font-semibold">Uang keluar dari akun.</p>
                   </div>
                 </div>
@@ -196,18 +196,18 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, type: 'income', category: '', accountId: '' })}
-                className={`rounded-[20px] border-[3px] px-5 py-5 text-left transition-all duration-200 focus-ring ${
+                className={`rounded-[20px] border px-5 py-5 text-left transition-all duration-200 focus-ring ${
                   formData.type === 'income'
-                    ? 'border-[#221f1a] bg-[#87986a] text-[#221f1a] shadow-[6px_6px_0_0_#221f1a] -translate-y-[2px]'
-                    : 'border-[#221f1a] bg-[#fff8ea] text-[#221f1a] shadow-[4px_4px_0_0_#221f1a] hover:-translate-y-[2px]'
+                    ? 'border-line bg-olive text-ink shadow-soft-sm -translate-y-0.5'
+                    : 'border-line bg-surface text-ink shadow-soft-sm hover:-translate-y-0.5'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-[16px] border-[3px] border-[#221f1a] bg-[#fff8ea] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-[16px] border border-line bg-surface flex items-center justify-center">
                     <Plus className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-lg font-black uppercase">Pemasukan</p>
+                    <p className="text-lg font-bold ">Pemasukan</p>
                     <p className="text-sm font-semibold">Uang masuk ke akun.</p>
                   </div>
                 </div>
@@ -216,12 +216,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6 fade-in">
-              <label htmlFor="account" className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">
+            <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+              <label htmlFor="account" className="block text-sm font-bold tracking-normal text-muted mb-3">
                 Pilih Akun
               </label>
               <div className="relative">
-                <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                 <select
                   id="account"
                   value={formData.accountId}
@@ -238,22 +238,22 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                 </select>
               </div>
               {selectedAccount && (
-                <div className="mt-4 rounded-[18px] border-[3px] border-[#221f1a] bg-[#f5e8cb] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="mt-4 rounded-[18px] border border-line bg-surface-soft px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-[#221f1a]" style={{ backgroundColor: selectedAccount.color }} />
-                    <span className="text-sm font-black text-[#221f1a]">{selectedAccount.name}</span>
+                    <div className="w-5 h-5 rounded-full border border-line" style={{ backgroundColor: selectedAccount.color }} />
+                    <span className="text-sm font-bold text-ink">{selectedAccount.name}</span>
                   </div>
-                  <span className="text-sm font-black text-[#4f7c82]">{formatCurrency(selectedAccount.balance)}</span>
+                  <span className="text-sm font-bold text-teal">{formatCurrency(selectedAccount.balance)}</span>
                 </div>
               )}
             </div>
 
-            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6 fade-in">
-              <label htmlFor="amount" className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">
+            <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+              <label htmlFor="amount" className="block text-sm font-bold tracking-normal text-muted mb-3">
                 Jumlah
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <DollarSign className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                 <input
                   type="text"
                   id="amount"
@@ -268,7 +268,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                   inputMode="numeric"
                   required
                 />
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-black uppercase tracking-[0.16em] text-[#8a7e70]">
+                <div className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-bold tracking-normal text-muted">
                   IDR
                 </div>
               </div>
@@ -276,12 +276,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6 fade-in">
-              <label htmlFor="category" className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">
+            <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+              <label htmlFor="category" className="block text-sm font-bold tracking-normal text-muted mb-3">
                 Kategori
               </label>
               <div className="relative">
-                <Tag className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <Tag className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                 <select
                   id="category"
                   value={formData.category}
@@ -305,14 +305,14 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                       key={category.id}
                       type="button"
                       onClick={() => setFormData({ ...formData, category: category.name })}
-                      className={`rounded-[14px] border-[3px] px-3 py-2 text-sm font-black transition-all duration-200 ${
+                      className={`rounded-[14px] border px-3 py-2 text-sm font-bold transition-all duration-200 ${
                         formData.category === category.name
-                          ? 'border-[#221f1a] bg-[#f9d66f] text-[#221f1a] shadow-[4px_4px_0_0_#221f1a]'
-                          : 'border-[#221f1a] bg-[#fff3dc] text-[#221f1a] hover:-translate-y-[1px]'
+                          ? 'border-line bg-mustard text-ink shadow-soft-sm'
+                          : 'border-line bg-surface-soft text-ink hover:-translate-y-0.5'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full border border-[#221f1a]" style={{ backgroundColor: category.color }} />
+                        <span className="w-3 h-3 rounded-full border border-line" style={{ backgroundColor: category.color }} />
                         {category.name}
                       </span>
                     </button>
@@ -321,12 +321,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
               )}
             </div>
 
-            <div className="neo-card bg-[#fff8ea] p-5 sm:p-6 fade-in">
-              <label htmlFor="date" className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">
+            <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+              <label htmlFor="date" className="block text-sm font-bold tracking-normal text-muted mb-3">
                 Tanggal
               </label>
               <div className="relative">
-                <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5f5649]" />
+                <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                 <input
                   type="date"
                   id="date"
@@ -339,12 +339,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
             </div>
           </div>
 
-          <div className="neo-card bg-[#fff8ea] p-5 sm:p-6 fade-in">
-            <label htmlFor="description" className="block text-sm font-black uppercase tracking-[0.18em] text-[#5f5649] mb-3">
+          <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+            <label htmlFor="description" className="block text-sm font-bold tracking-normal text-muted mb-3">
               Deskripsi
             </label>
             <div className="relative">
-              <FileText className="absolute left-5 top-5 w-5 h-5 text-[#5f5649]" />
+              <FileText className="absolute left-5 top-5 w-5 h-5 text-muted" />
               <input
                 type="text"
                 id="description"
@@ -358,15 +358,15 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="neo-card bg-[#f5e8cb] px-4 py-3 text-sm font-semibold text-[#5f5649]">
+            <div className="soft-card bg-surface-soft px-4 py-3 text-sm font-semibold text-muted">
               Cek akun, jumlah, kategori. Baru simpan.
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`neo-button px-8 py-5 text-lg font-black uppercase tracking-[0.08em] disabled:opacity-60 disabled:cursor-not-allowed ${
-                formData.type === 'income' ? 'bg-[#87986a] text-[#221f1a]' : 'bg-[#cb6d51] text-[#fff8ea]'
+              className={`soft-button px-8 py-5 text-lg font-bold tracking-normal disabled:opacity-60 disabled:cursor-not-allowed ${
+                formData.type === 'income' ? 'bg-olive text-ink' : 'bg-terracotta text-white'
               }`}
             >
               {isSubmitting ? 'Menyimpan...' : `Tambah ${formData.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}`}
