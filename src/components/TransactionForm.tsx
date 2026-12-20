@@ -63,10 +63,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     initialTemplate?.amount ? formatNumberWithDots(initialTemplate.amount.toString()) : ''
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<SavedSummary | null>(null);
   const amountRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLInputElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
 
   // Preselect last-used account (or first) once accounts are available.
@@ -111,6 +112,16 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     setErrors((prev) => ({ ...prev, category: '' }));
   };
 
+  const isValidDate = (value: string): boolean => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return false;
+    const [, year, month, day] = match.map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    );
+  };
+
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (!formData.amount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -121,9 +132,26 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     if (insufficientBalance && selectedAccount) {
       next.accountId = `Saldo ${selectedAccount.name} (${formatCurrency(selectedAccount.balance)}) tidak cukup untuk pengeluaran ini.`;
     }
+    if (!isValidDate(formData.date)) next.date = 'Tanggal wajib diisi dengan tanggal yang valid.';
+    if (!formData.description.trim()) next.description = 'Deskripsi wajib diisi.';
     setErrors(next);
+    if (next.date) {
+      dateRef.current?.focus();
+      dateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (next.description) {
+      descriptionRef.current?.focus();
+      descriptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return Object.keys(next).length === 0;
   };
+
+  const missingFields = [
+    ...(!formData.amount || Number.isNaN(parsedAmount) || parsedAmount <= 0 ? ['jumlah'] : []),
+    ...(!formData.category ? ['kategori'] : []),
+    ...(!formData.accountId ? ['dompet'] : []),
+    ...(!isValidDate(formData.date) ? ['tanggal'] : []),
+    ...(!formData.description.trim() ? ['deskripsi'] : []),
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,7 +159,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
 
     setIsSubmitting(true);
     try {
-      const description = formData.description.trim() || formData.category;
+      const description = formData.description.trim();
       const transaction: Omit<Transaction, 'id' | 'createdAt'> = {
         type: formData.type,
         amount: parsedAmount,
@@ -166,7 +194,6 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
   const handleAddAnother = () => {
     setSaved(null);
     setErrors({});
-    setDetailOpen(false);
     setDisplayAmount('');
     setFormData((prev) => ({
       ...prev,
@@ -197,7 +224,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
       <div>
         <h2 className="text-3xl font-bold leading-none text-ink sm:text-4xl">Tambah Transaksi</h2>
         <p className="mt-2 text-sm font-semibold text-muted sm:text-base">
-          Jumlah, kategori, dompet. Tiga itu saja yang wajib.
+          Isi jumlah, kategori, dompet, tanggal, dan deskripsi.
         </p>
       </div>
       {onNavigate && (
@@ -522,60 +549,69 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
             )}
           </div>
 
-          {/* Optional detail: date + description */}
+          {/* Detail transaksi: tanggal dan deskripsi wajib, selalu terlihat */}
           <div className="py-5">
-            <button
-              type="button"
-              aria-expanded={detailOpen}
-              aria-controls="transaction-detail"
-              onClick={() => setDetailOpen((open) => !open)}
-              className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-ring rounded-[14px]"
-            >
-              <span className="font-bold text-ink">
-                Detail <span className="font-semibold text-muted">(opsional)</span>
-                <span className="block truncate text-sm font-semibold text-muted">
-                  Tanggal: {formData.date === todayString() ? 'Hari ini' : formData.date}
-                  {formData.description.trim() ? ` · ${formData.description.trim()}` : ' · Deskripsi kosong'}
-                </span>
-              </span>
-              <ChevronDown className={`h-5 w-5 shrink-0 text-muted transition-transform duration-200 ${detailOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {detailOpen && (
-              <div id="transaction-detail" className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div>
-                  <label htmlFor="date" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                    Tanggal
-                  </label>
-                  <div className="relative">
-                    <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                    <input
-                      type="date"
-                      id="date"
-                      value={formData.date}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
-                      className={`${inputBase} pl-14 pr-5`}
-                    />
-                  </div>
+            <h3 className="font-bold text-ink">Detail Transaksi</h3>
+            <p className="mt-1 text-sm font-semibold text-muted">Tanggal dan deskripsi wajib diisi.</p>
+            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div>
+                <label htmlFor="date" className="block text-sm font-bold tracking-normal text-muted mb-3">
+                  Tanggal *
+                </label>
+                <div className="relative">
+                  <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                  <input
+                    ref={dateRef}
+                    type="date"
+                    id="date"
+                    value={formData.date}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, date: e.target.value }));
+                      setErrors((prev) => ({ ...prev, date: '' }));
+                    }}
+                    className={`${inputBase} pl-14 pr-5 ${errors.date ? 'border-terracotta' : ''}`}
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.date)}
+                    aria-describedby={errors.date ? 'date-error' : undefined}
+                  />
                 </div>
-                <div>
-                  <label htmlFor="description" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                    Deskripsi (opsional)
-                  </label>
-                  <div className="relative">
-                    <FileText className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                    <input
-                      type="text"
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                      className={`${inputBase} pl-14 pr-5`}
-                      placeholder="Contoh: makan siang, gaji bulanan"
-                    />
-                  </div>
-                  <p className="mt-2 text-sm font-semibold text-muted">Kosongkan saja, nama kategori akan dipakai.</p>
-                </div>
+                {errors.date && (
+                  <p id="date-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
+                    {errors.date}
+                  </p>
+                )}
               </div>
-            )}
+              <div>
+                <label htmlFor="description" className="block text-sm font-bold tracking-normal text-muted mb-3">
+                  Deskripsi *
+                </label>
+                <div className="relative">
+                  <FileText className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                  <input
+                    ref={descriptionRef}
+                    type="text"
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, description: e.target.value }));
+                      setErrors((prev) => ({ ...prev, description: '' }));
+                    }}
+                    className={`${inputBase} pl-14 pr-5 ${errors.description ? 'border-terracotta' : ''}`}
+                    placeholder="Contoh: makan siang, gaji bulanan"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={errors.description ? 'description-error' : undefined}
+                  />
+                </div>
+                {errors.description && (
+                  <p id="description-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
+                    {errors.description}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="sticky bottom-24 z-10 -mx-1 flex items-center justify-between gap-3 rounded-[20px] border border-line/70 bg-surface/90 px-4 py-3 backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
@@ -587,12 +623,13 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                     {formatCurrency(parsedAmount)}
                   </span>
                   <span className="block truncate">
-                    {formData.category || 'Kategori belum dipilih'}
-                    {selectedAccount ? ` · ${selectedAccount.name}` : ''}
+                    {missingFields.length > 0
+                      ? `Belum lengkap: ${missingFields.join(', ')}`
+                      : `${formData.category} · ${selectedAccount?.name ?? ''} · ${formData.description.trim()}`}
                   </span>
                 </>
               ) : (
-                'Isi jumlah untuk mulai.'
+                missingFields.length > 0 ? `Belum lengkap: ${missingFields.join(', ')}` : 'Siap disimpan.'
               )}
             </p>
             <button

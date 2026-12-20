@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { DURATION, EASE_OUT } from '../lib/motion';
 import {
@@ -61,6 +61,9 @@ const TransactionList: React.FC = () => {
   });
   const [editDisplayAmount, setEditDisplayAmount] = useState('');
   const [isEditSubmitting, setIsEditSubmitting] = useState(false);
+  const [editErrors, setEditErrors] = useState<Record<string, string>>({});
+  const editDateRef = useRef<HTMLInputElement>(null);
+  const editDescriptionRef = useRef<HTMLInputElement>(null);
 
   const getAccountName = (accountId?: string) => {
     if (!accountId) return 'Akun tidak diketahui';
@@ -137,6 +140,7 @@ const TransactionList: React.FC = () => {
       accountId: transaction.accountId || '',
     });
     setEditDisplayAmount(formatNumberWithDots(transaction.amount.toString()));
+    setEditErrors({});
   };
 
   const handleEditClose = () => {
@@ -144,18 +148,44 @@ const TransactionList: React.FC = () => {
     setEditForm({ amount: '', category: '', description: '', date: '', accountId: '' });
     setEditDisplayAmount('');
     setIsEditSubmitting(false);
+    setEditErrors({});
   };
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTransaction) return;
     const amount = parseFloat(editForm.amount);
+    const nextEditErrors: Record<string, string> = {};
+    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(editForm.date);
+    const parsedDate = dateMatch
+      ? new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3])))
+      : null;
+    if (
+      !parsedDate ||
+      parsedDate.getUTCFullYear() !== Number(dateMatch?.[1]) ||
+      parsedDate.getUTCMonth() !== Number(dateMatch?.[2]) - 1 ||
+      parsedDate.getUTCDate() !== Number(dateMatch?.[3])
+    ) {
+      nextEditErrors.date = 'Tanggal wajib diisi dengan tanggal yang valid.';
+    }
+    if (!editForm.description.trim()) nextEditErrors.description = 'Deskripsi wajib diisi.';
+    setEditErrors(nextEditErrors);
+    if (nextEditErrors.date) {
+      editDateRef.current?.focus();
+      editDateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (nextEditErrors.description) {
+      editDescriptionRef.current?.focus();
+      editDescriptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!amount || amount <= 0) {
       showToast('Jumlah harus lebih dari 0.', 'error');
       return;
     }
-    if (!editForm.category || !editForm.description.trim() || !editForm.accountId) {
-      showToast('Kategori, deskripsi, dan dompet wajib diisi.', 'error');
+    if (!editForm.category || !editForm.accountId) {
+      showToast('Kategori dan dompet wajib diisi.', 'error');
       return;
     }
     if (editingTransaction.type === 'expense') {
@@ -483,7 +513,7 @@ const TransactionList: React.FC = () => {
         showCloseButton
       >
         {editingTransaction && (
-          <form onSubmit={handleEditSubmit} className="space-y-4 px-5 pb-5 pt-2">
+          <form onSubmit={handleEditSubmit} className="space-y-4 px-5 pb-5 pt-2" noValidate>
             <div>
               <label htmlFor="edit-amount" className="mb-2 block text-sm font-bold text-muted">
                 Jumlah
@@ -508,16 +538,28 @@ const TransactionList: React.FC = () => {
             </div>
             <div>
               <label htmlFor="edit-description" className="mb-2 block text-sm font-bold text-muted">
-                Deskripsi
+                Deskripsi *
               </label>
               <input
+                ref={editDescriptionRef}
                 id="edit-description"
                 type="text"
                 value={editForm.description}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                className={editInput}
+                onChange={(e) => {
+                  setEditForm((prev) => ({ ...prev, description: e.target.value }));
+                  setEditErrors((prev) => ({ ...prev, description: '' }));
+                }}
+                className={`${editInput} ${editErrors.description ? 'border-terracotta' : ''}`}
                 required
+                aria-required="true"
+                aria-invalid={Boolean(editErrors.description)}
+                aria-describedby={editErrors.description ? 'edit-description-error' : undefined}
               />
+              {editErrors.description && (
+                <p id="edit-description-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
+                  {editErrors.description}
+                </p>
+              )}
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -573,16 +615,28 @@ const TransactionList: React.FC = () => {
             </div>
             <div>
               <label htmlFor="edit-date" className="mb-2 block text-sm font-bold text-muted">
-                Tanggal
+                Tanggal *
               </label>
               <input
+                ref={editDateRef}
                 id="edit-date"
                 type="date"
                 value={editForm.date}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, date: e.target.value }))}
-                className={editInput}
+                onChange={(e) => {
+                  setEditForm((prev) => ({ ...prev, date: e.target.value }));
+                  setEditErrors((prev) => ({ ...prev, date: '' }));
+                }}
+                className={`${editInput} ${editErrors.date ? 'border-terracotta' : ''}`}
                 required
+                aria-required="true"
+                aria-invalid={Boolean(editErrors.date)}
+                aria-describedby={editErrors.date ? 'edit-date-error' : undefined}
               />
+              {editErrors.date && (
+                <p id="edit-date-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
+                  {editErrors.date}
+                </p>
+              )}
             </div>
             <div className="flex gap-3 pt-1">
               <button
