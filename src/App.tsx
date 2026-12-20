@@ -16,6 +16,7 @@ import Auth from './components/Auth';
 import FloatingActionMenu from './components/FloatingActionMenu';
 import BottomNavigation from './components/BottomNavigation';
 import { useBudget } from './hooks/useBudget';
+import { useParallaxRoot } from './hooks/useParallax';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
 
 const Reports = lazy(() => import('./components/Reports'));
@@ -30,6 +31,7 @@ function AppContent() {
   const [transactionInitialType, setTransactionInitialType] = useState<'income' | 'expense' | undefined>(undefined);
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
+  const parallaxRootRef = useParallaxRoot<HTMLDivElement>();
 
   useEffect(() => {
     if (budgetInstance && !budgetInstance.loading) {
@@ -125,7 +127,17 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-ink transition-colors duration-300">
+    <div
+      ref={parallaxRootRef}
+      className="relative isolate flex min-h-screen flex-col overflow-x-clip text-ink transition-colors duration-300"
+    >
+      {/* Parallax background orbs (decorative, transform-only) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="parallax-slow absolute -left-24 -top-24 h-80 w-80 rounded-full bg-mustard/25 blur-3xl" />
+        <div className="parallax-mid absolute -right-28 top-1/3 h-96 w-96 rounded-full bg-teal/15 blur-3xl" />
+        <div className="parallax-fast absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-terracotta/15 blur-3xl" />
+      </div>
+
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-ink/45 dark:bg-black/70 lg:hidden"
@@ -172,7 +184,7 @@ function AppContent() {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto">
+          <main data-app-scroll className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto">
               <Suspense fallback={sectionLoader}>
                 <div className="slide-in">{renderContent()}</div>
@@ -204,8 +216,8 @@ function AppContent() {
         </div>
       </footer>
 
-      {/* Bottom spacing for mobile bottom navigation */}
-      <div className="h-24 lg:hidden" />
+      {/* Bottom spacing so content clears the floating mobile navigation */}
+      <div className="h-[8.5rem] lg:hidden" />
 
       {user && (
         <BottomNavigation

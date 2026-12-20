@@ -347,8 +347,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       )}
 
       <div className="soft-panel bg-mustard-soft p-5 sm:p-8 fade-in overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(233,180,76,0.26),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(203,109,81,0.16),_transparent_30%)]" />
-        
+        <div
+          aria-hidden="true"
+          className="parallax-slow absolute -inset-y-10 inset-x-0 bg-[radial-gradient(circle_at_top_right,_rgba(233,180,76,0.26),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(203,109,81,0.16),_transparent_30%)]"
+        />
+        <div aria-hidden="true" className="parallax-mid pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal/15 blur-3xl" />
+        <div aria-hidden="true" className="parallax-fast pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-terracotta/15 blur-3xl" />
+
 
         <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)] xl:items-stretch">
           <div className="rounded-card bg-surface/80 p-5 sm:p-7">

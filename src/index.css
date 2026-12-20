@@ -69,6 +69,7 @@
   }
 
   body {
+    overflow-x: clip;
     font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -134,6 +135,36 @@
     border: 1px solid rgb(var(--color-line) / 0.7);
     backdrop-filter: blur(14px);
     box-shadow: 0 16px 40px -16px rgb(var(--shadow-color) / 0.22);
+  }
+
+  /* Floating mobile bottom navigation: detached, translucent, soft shadow */
+  .floating-nav {
+    background: rgb(var(--color-surface) / 0.86);
+    border: 1px solid rgb(var(--color-line) / 0.75);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow:
+      0 24px 48px -16px rgb(var(--shadow-color) / 0.38),
+      0 8px 20px -8px rgb(var(--shadow-color) / 0.24);
+  }
+
+  /* Parallax layers (transform-only, driven by useParallaxRoot vars) */
+  .parallax-slow,
+  .parallax-mid,
+  .parallax-fast {
+    will-change: transform;
+  }
+
+  .parallax-slow {
+    transform: translate3d(0, var(--parallax-slow, 0px), 0);
+  }
+
+  .parallax-mid {
+    transform: translate3d(0, calc(var(--parallax-mid, 0px) * -1), 0);
+  }
+
+  .parallax-fast {
+    transform: translate3d(0, var(--parallax-fast, 0px), 0);
   }
 
   .card-hover {
@@ -240,6 +271,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .parallax-slow,
+  .parallax-mid,
+  .parallax-fast {
+    transform: none;
+    will-change: auto;
+  }
+
   .card-hover,
   .pulse-ring,
   .slide-in,

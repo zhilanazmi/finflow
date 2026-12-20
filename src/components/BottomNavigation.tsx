@@ -41,10 +41,13 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
-      {/* Safe area spacer for notched devices */}
-      <div className="mx-3 mb-3 rounded-[1.75rem] border border-line/70 bg-surface/95 shadow-soft backdrop-blur">
-        <div className="flex items-end justify-around px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <nav
+      aria-label="Navigasi utama"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] lg:hidden"
+    >
+      {/* Floating pill bar: detached from screen edges, respects safe area */}
+      <div className="floating-nav pointer-events-auto mx-auto max-w-md rounded-[2rem]">
+        <div className="flex items-end justify-between px-2 pb-2 pt-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -55,13 +58,14 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleClick(item.id)}
-                  className="flex flex-col items-center justify-center -mt-5 group"
+                  className="group -mt-8 flex min-h-[3.75rem] flex-1 flex-col items-center justify-center"
                   aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <div
-                    className={`flex h-14 w-14 items-center justify-center rounded-full border border-line/60 shadow-soft transition-all duration-200 active:translate-y-0 active:shadow-soft-sm ${
+                    className={`flex h-14 w-14 items-center justify-center rounded-full border border-line/60 shadow-[0_16px_32px_-10px_rgb(var(--shadow-color)/0.45)] ring-4 ring-cream transition-all duration-200 active:translate-y-0 ${
                       isActive
-                        ? 'bg-terracotta -translate-y-0.5 shadow-soft-sm'
+                        ? 'bg-terracotta -translate-y-0.5'
                         : 'bg-mustard hover:-translate-y-0.5'
                     }`}
                   >
@@ -82,25 +86,27 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleClick(item.id)}
-                className="flex flex-col items-center justify-center py-2 px-1 min-w-[4rem] group transition-all duration-200"
+                className="group relative flex min-h-[3.75rem] min-w-[3.5rem] flex-1 flex-col items-center justify-center rounded-[1.5rem] px-1 py-2 transition-all duration-200"
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={item.label}
               >
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-[14px] border transition-all duration-200 ${
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-1 rounded-[1.35rem] transition-all duration-300 ${
                     isActive
-                      ? 'border-transparent bg-mustard-soft shadow-soft-sm'
-                      : 'border-transparent bg-transparent'
+                      ? 'scale-100 bg-mustard-soft opacity-100 shadow-soft-sm'
+                      : 'scale-90 bg-transparent opacity-0'
                   }`}
-                >
+                />
+                <span className="relative flex h-7 w-10 items-center justify-center">
                   <Icon
-                    className={`w-5 h-5 transition-colors duration-200 ${
+                    className={`h-5 w-5 transition-colors duration-200 ${
                       isActive ? 'text-ink' : 'text-muted group-hover:text-ink'
                     }`}
                   />
-                </div>
+                </span>
                 <span
-                  className={`mt-0.5 text-xs font-bold tracking-normal transition-colors duration-200 ${
+                  className={`relative mt-0.5 text-xs font-bold tracking-normal transition-colors duration-200 ${
                     isActive ? 'text-ink' : 'text-muted group-hover:text-ink'
                   }`}
                 >
