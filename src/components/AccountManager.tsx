@@ -346,7 +346,7 @@ const AccountManager: React.FC = () => {
                   <IconComponent className="w-8 h-8 text-onbright" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => setSelectedAccountDetails(account)} className="soft-button bg-mustard p-2 text-ink focus-ring" title="Lihat detail transaksi">
+                  <button onClick={() => setSelectedAccountDetails(account)} className="soft-button bg-mustard p-2 text-ink focus-ring" title="Lihat transaksi akun">
                     <Eye className="w-4 h-4" />
                   </button>
                   <button onClick={() => startEdit(account)} className="soft-button bg-teal-soft p-2 text-ink focus-ring" title="Edit akun">

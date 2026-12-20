@@ -13,6 +13,7 @@ import {
   Home,
   RotateCcw,
   Undo2,
+  AlertCircle,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SPRING } from '../lib/motion';
@@ -46,6 +47,23 @@ interface SavedSummary {
 const LAST_ACCOUNT_KEY = 'finflow:lastAccountId';
 const QUICK_AMOUNTS = [10000, 20000, 50000, 100000, 500000];
 const todayString = () => new Date().toISOString().split('T')[0];
+const yesterdayString = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return date.toISOString().split('T')[0];
+};
+const formatLongDate = (value: string): string => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return '';
+  const [, year, month, day] = match.map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
 
 const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialType = 'expense', initialTemplate }) => {
   const { addTransaction, deleteTransaction, categories, incomeCategories, accounts } = useBudget();
@@ -549,68 +567,105 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
             )}
           </div>
 
-          {/* Detail transaksi: tanggal dan deskripsi wajib, selalu terlihat */}
-          <div className="py-5">
-            <h3 className="font-bold text-ink">Detail Transaksi</h3>
-            <p className="mt-1 text-sm font-semibold text-muted">Tanggal dan deskripsi wajib diisi.</p>
-            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div>
-                <label htmlFor="date" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                  Tanggal *
-                </label>
-                <div className="relative">
-                  <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    ref={dateRef}
-                    type="date"
-                    id="date"
-                    value={formData.date}
-                    onChange={(e) => {
-                      setFormData((prev) => ({ ...prev, date: e.target.value }));
+          {/* Deskripsi dan tanggal: wajib, mengalir sebagai field biasa */}
+          <div className="grid grid-cols-1 gap-5 py-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div>
+              <label htmlFor="description" className="mb-3 block text-sm font-bold tracking-normal text-muted">
+                Deskripsi <span aria-hidden="true" className="text-terracotta-deep">*</span>
+                <span className="sr-only">(wajib diisi)</span>
+              </label>
+              <div className="relative">
+                <FileText className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+                <input
+                  ref={descriptionRef}
+                  type="text"
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, description: e.target.value }));
+                    setErrors((prev) => ({ ...prev, description: '' }));
+                  }}
+                  className={`${inputBase} pl-14 pr-5 ${errors.description ? 'border-terracotta' : ''}`}
+                  placeholder={
+                    formData.type === 'income'
+                      ? 'Contoh: gaji bulan Desember'
+                      : 'Contoh: makan siang di warteg'
+                  }
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.description)}
+                  aria-describedby={errors.description ? 'description-error' : undefined}
+                />
+              </div>
+              {errors.description ? (
+                <p id="description-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-terracotta-deep">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {errors.description}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm font-semibold text-muted">
+                  Tulis singkat saja, yang penting kamu ingat ini transaksi apa.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="date" className="mb-3 block text-sm font-bold tracking-normal text-muted">
+                Tanggal <span aria-hidden="true" className="text-terracotta-deep">*</span>
+                <span className="sr-only">(wajib diisi)</span>
+              </label>
+              <div className="relative">
+                <Calendar className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+                <input
+                  ref={dateRef}
+                  type="date"
+                  id="date"
+                  value={formData.date}
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, date: e.target.value }));
+                    setErrors((prev) => ({ ...prev, date: '' }));
+                  }}
+                  className={`${inputBase} pl-14 pr-5 ${errors.date ? 'border-terracotta' : ''}`}
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.date)}
+                  aria-describedby={errors.date ? 'date-error' : 'date-hint'}
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Pilih tanggal cepat">
+                {[
+                  { label: 'Hari ini', value: todayString() },
+                  { label: 'Kemarin', value: yesterdayString() },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    aria-pressed={formData.date === option.value}
+                    onClick={() => {
+                      setFormData((prev) => ({ ...prev, date: option.value }));
                       setErrors((prev) => ({ ...prev, date: '' }));
                     }}
-                    className={`${inputBase} pl-14 pr-5 ${errors.date ? 'border-terracotta' : ''}`}
-                    required
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.date)}
-                    aria-describedby={errors.date ? 'date-error' : undefined}
-                  />
-                </div>
-                {errors.date && (
-                  <p id="date-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
-                    {errors.date}
-                  </p>
-                )}
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                      formData.date === option.value
+                        ? 'border-line bg-mustard text-ink shadow-soft-sm'
+                        : 'border-line bg-surface-soft text-ink hover:-translate-y-0.5'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
-              <div>
-                <label htmlFor="description" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                  Deskripsi *
-                </label>
-                <div className="relative">
-                  <FileText className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    ref={descriptionRef}
-                    type="text"
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => {
-                      setFormData((prev) => ({ ...prev, description: e.target.value }));
-                      setErrors((prev) => ({ ...prev, description: '' }));
-                    }}
-                    className={`${inputBase} pl-14 pr-5 ${errors.description ? 'border-terracotta' : ''}`}
-                    placeholder="Contoh: makan siang, gaji bulanan"
-                    required
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.description)}
-                    aria-describedby={errors.description ? 'description-error' : undefined}
-                  />
-                </div>
-                {errors.description && (
-                  <p id="description-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
-                    {errors.description}
-                  </p>
-                )}
-              </div>
+              {errors.date ? (
+                <p id="date-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-terracotta-deep">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {errors.date}
+                </p>
+              ) : (
+                <p id="date-hint" className="mt-2 text-sm font-semibold text-muted">
+                  {formatLongDate(formData.date)}
+                </p>
+              )}
             </div>
           </div>
 
