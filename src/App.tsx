@@ -16,6 +16,7 @@ import Auth from './components/Auth';
 import FloatingActionMenu from './components/FloatingActionMenu';
 import BottomNavigation from './components/BottomNavigation';
 import { useBudget } from './hooks/useBudget';
+import { useParallaxRoot } from './hooks/useParallax';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
 
 const Reports = lazy(() => import('./components/Reports'));
@@ -30,6 +31,7 @@ function AppContent() {
   const [transactionInitialType, setTransactionInitialType] = useState<'income' | 'expense' | undefined>(undefined);
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
+  const parallaxRootRef = useParallaxRoot<HTMLDivElement>();
 
   useEffect(() => {
     if (budgetInstance && !budgetInstance.loading) {
@@ -97,24 +99,24 @@ function AppContent() {
   };
 
   const sectionLoader = (
-    <div className="neo-panel bg-[#fff8ea] px-6 py-10 text-center max-w-2xl mx-auto">
-      <div className="w-14 h-14 mx-auto mb-4 rounded-[18px] border-[3px] border-[#221f1a] bg-[#f9d66f] flex items-center justify-center text-2xl font-black animate-pulse">
+    <div className="soft-panel bg-surface px-6 py-10 text-center max-w-2xl mx-auto">
+      <div className="w-14 h-14 mx-auto mb-4 rounded-[18px] border border-line bg-mustard flex items-center justify-center text-2xl font-bold animate-pulse">
         ...
       </div>
-      <p className="text-[#221f1a] font-black text-lg uppercase tracking-[0.14em]">Memuat Halaman</p>
-      <p className="mt-2 text-sm font-semibold text-[#5f5649]">Sedang ambil modul layar ini.</p>
+      <p className="text-ink font-bold text-lg tracking-normal">Memuat Halaman</p>
+      <p className="mt-2 text-sm font-semibold text-muted">Sedang ambil modul layar ini.</p>
     </div>
   );
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center px-6">
-        <div className="neo-panel bg-[#f9d66f] px-8 py-10 text-center max-w-sm w-full">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-[20px] border-[3px] border-[#221f1a] bg-[#fff8ea] flex items-center justify-center text-3xl font-black animate-pulse">
+        <div className="soft-panel bg-mustard px-8 py-10 text-center max-w-sm w-full">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-[20px] border border-line bg-surface flex items-center justify-center text-3xl font-bold animate-pulse">
             $$
           </div>
-          <p className="text-[#221f1a] font-black text-lg uppercase tracking-[0.18em]">Memuat</p>
-          <p className="mt-2 text-sm font-semibold text-[#5f5649]">Sedang siapkan dashboard.</p>
+          <p className="text-ink font-bold text-lg tracking-normal">Memuat</p>
+          <p className="mt-2 text-sm font-semibold text-muted">Sedang siapkan dashboard.</p>
         </div>
       </div>
     );
@@ -125,10 +127,20 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-[#221f1a] transition-colors duration-300">
+    <div
+      ref={parallaxRootRef}
+      className="relative isolate flex min-h-screen flex-col overflow-x-clip text-ink transition-colors duration-300"
+    >
+      {/* Parallax background orbs (decorative, transform-only) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="parallax-slow absolute -left-24 -top-24 h-80 w-80 rounded-full bg-mustard/25 blur-3xl" />
+        <div className="parallax-mid absolute -right-28 top-1/3 h-96 w-96 rounded-full bg-teal/15 blur-3xl" />
+        <div className="parallax-fast absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-terracotta/15 blur-3xl" />
+      </div>
+
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#221f1a]/45 lg:hidden"
+          className="fixed inset-0 z-40 bg-ink/45 dark:bg-black/70 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -148,22 +160,22 @@ function AppContent() {
         </div>
 
         <div className="flex-1 flex flex-col min-w-0 gap-4">
-           <header className="lg:hidden neo-panel bg-[#fff1c9] px-4 py-4 sticky top-4 z-30">
+           <header className="lg:hidden soft-panel bg-mustard-soft px-4 py-4 sticky top-4 z-30">
             <div className="flex items-center justify-between gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="neo-button bg-[#f7d46b] p-3 text-[#221f1a] focus-ring"
+                className="soft-button bg-mustard p-3 text-ink focus-ring"
                 aria-label="Open navigation menu"
                 aria-expanded={sidebarOpen}
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <h1 className="text-xl font-black uppercase text-[#221f1a]">FinFlow</h1>
+              <h1 className="text-xl font-bold text-ink">FinFlow</h1>
               <div className="flex items-center gap-2">
                 <PWAInstallButton variant="header" />
                 <button
                   onClick={signOut}
-                  className="neo-button bg-[#e7896e] p-3 text-[#221f1a] focus-ring"
+                  className="soft-button bg-terracotta p-3 text-ink focus-ring"
                   aria-label="Sign out"
                 >
                   <LogOut className="w-6 h-6" />
@@ -172,7 +184,7 @@ function AppContent() {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto">
+          <main data-app-scroll className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto">
               <Suspense fallback={sectionLoader}>
                 <div className="slide-in">{renderContent()}</div>
@@ -196,16 +208,16 @@ function AppContent() {
       )}
 
       <footer className="px-4 pb-4 md:px-5 lg:px-6">
-        <div className="neo-panel bg-[#fff1c9] px-6 py-4 text-center">
-          <p className="text-sm sm:text-base font-black uppercase tracking-[0.12em] text-[#221f1a]">
+        <div className="soft-panel bg-mustard-soft px-6 py-4 text-center">
+          <p className="text-sm sm:text-base font-bold tracking-normal text-ink">
             Copyright 2025 Zhillan Azmi.
           </p>
-          <p className="mt-1 text-xs font-semibold text-[#6f6659]">Catat & Track Keuangan Anda</p>
+          <p className="mt-1 text-xs font-semibold text-muted">Catat & Track Keuangan Anda</p>
         </div>
       </footer>
 
-      {/* Bottom spacing for mobile bottom navigation */}
-      <div className="h-24 lg:hidden" />
+      {/* Bottom spacing so content clears the floating mobile navigation */}
+      <div className="h-[8.5rem] lg:hidden" />
 
       {user && (
         <BottomNavigation

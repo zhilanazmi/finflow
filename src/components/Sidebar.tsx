@@ -39,32 +39,32 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
   const menuSections: MenuSection[] = [
     {
       title: 'Ringkasan',
-      items: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'bg-[#e9b44c]' }],
+      items: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'bg-mustard-soft' }],
     },
     {
       title: 'Kelola Akun',
-      items: [{ id: 'accounts', label: 'Dompet & Rekening', icon: CreditCard, color: 'bg-[#4f7c82]' }],
+      items: [{ id: 'accounts', label: 'Dompet & Rekening', icon: CreditCard, color: 'bg-teal-soft' }],
     },
     {
       title: 'Transaksi',
       items: [
-        { id: 'add', label: 'Tambah Transaksi', icon: Plus, color: 'bg-[#87986a]' },
-        { id: 'transfer', label: 'Transfer Dana', icon: ArrowRightLeft, color: 'bg-[#d9867c]' },
-        { id: 'transactions', label: 'Riwayat Transaksi', icon: Receipt, color: 'bg-[#cb6d51]' },
+        { id: 'add', label: 'Tambah Transaksi', icon: Plus, color: 'bg-olive-soft' },
+        { id: 'transfer', label: 'Transfer Dana', icon: ArrowRightLeft, color: 'bg-rose-soft' },
+        { id: 'transactions', label: 'Riwayat Transaksi', icon: Receipt, color: 'bg-terracotta-soft' },
       ],
     },
     {
       title: 'Analisis',
       items: [
-        { id: 'reports', label: 'Laporan', icon: BarChart3, color: 'bg-[#e9b44c]' },
-        { id: 'analytics', label: 'Analitik Cerdas', icon: Brain, color: 'bg-[#4f7c82]' },
+        { id: 'reports', label: 'Laporan', icon: BarChart3, color: 'bg-mustard-soft' },
+        { id: 'analytics', label: 'Analitik Cerdas', icon: Brain, color: 'bg-teal-soft' },
       ],
     },
     {
       title: 'Bantuan & Pengaturan',
       items: [
-        { id: 'help', label: 'Panduan Pengguna', icon: HelpCircle, color: 'bg-[#d9867c]', badge: 'NEW' },
-        { id: 'settings', label: 'Pengaturan', icon: Settings, color: 'bg-[#c8b79c]' },
+        { id: 'help', label: 'Panduan Pengguna', icon: HelpCircle, color: 'bg-rose-soft', badge: 'NEW' },
+        { id: 'settings', label: 'Pengaturan', icon: Settings, color: 'bg-surface-soft' },
       ],
     },
   ];
@@ -74,23 +74,23 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
   )?.title;
 
   return (
-    <aside className="w-80 sm:w-72 h-full neo-panel bg-[#fff4d6] flex flex-col m-4 lg:m-0">
-      <div className="p-5 sm:p-6 border-b-[3px] border-[#221f1a] flex-shrink-0">
+    <aside className="w-80 sm:w-72 h-full soft-panel bg-surface-soft flex flex-col m-4 lg:m-0">
+      <div className="p-5 sm:p-6 border-b border-line flex-shrink-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <div className="neo-card bg-[#f9d66f] p-3 rounded-[20px]">
+            <div className="soft-card bg-mustard p-3 rounded-[20px]">
               <img src="/FinFlowBawah-removebg.png" alt="FinFlow" className="w-8 h-8 object-contain" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#8e5a3c]">Personal Finance</p>
-              <h1 className="text-2xl font-black uppercase leading-none text-[#221f1a]">FinFlow</h1>
-              <p className="mt-1 text-xs font-semibold text-[#675d51]">Catat & Track Keuangan Anda</p>
+              <p className="text-xs font-bold tracking-normal text-terracotta-deep">Personal Finance</p>
+              <h1 className="text-2xl font-bold leading-none text-ink">FinFlow</h1>
+              <p className="mt-1 text-xs font-semibold text-muted">Catat & Track Keuangan Anda</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="neo-button lg:hidden bg-[#fff8ea] p-2 text-[#221f1a] focus-ring"
+            className="soft-button lg:hidden bg-surface p-2 text-ink focus-ring"
             aria-label="Close navigation menu"
           >
             <X className="w-5 h-5" />
@@ -98,14 +98,14 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 border-b-[3px] border-[#221f1a] bg-[#f5e8cb] flex-shrink-0">
-        <div className="neo-card bg-[#fff8ea] p-4 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-[16px] border-[3px] border-[#221f1a] bg-[#cb6d51] flex items-center justify-center shrink-0">
-            <span className="text-[#fff8ea] font-black text-lg">{user?.email?.charAt(0).toUpperCase()}</span>
+      <div className="p-4 sm:p-5 border-b border-line bg-surface-soft flex-shrink-0">
+        <div className="soft-card bg-surface p-4 flex items-center gap-3">
+          <div className="w-11 h-11 rounded-[16px] border border-line bg-terracotta flex items-center justify-center shrink-0">
+            <span className="text-white font-bold text-lg">{user?.email?.charAt(0).toUpperCase()}</span>
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-black text-[#221f1a] truncate">{user?.email}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7b6d60]">Pengguna Aktif</p>
+            <p className="text-sm font-bold text-ink truncate">{user?.email}</p>
+            <p className="text-xs font-semibold tracking-normal text-muted">Pengguna Aktif</p>
           </div>
         </div>
       </div>
@@ -115,8 +115,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
           <section key={section.title}>
             <div className="mb-3 px-1">
               <p
-                className={`text-[11px] font-black uppercase tracking-[0.22em] ${
-                  activeSectionTitle === section.title ? 'text-[#cb6d51]' : 'text-[#7b6d60]'
+                className={`text-xs font-bold tracking-normal ${
+                  activeSectionTitle === section.title ? 'text-terracotta' : 'text-muted'
                 }`}
               >
                 {section.title}
@@ -132,24 +132,24 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
                     key={item.id}
                     onClick={() => onTabChange(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`w-full text-left rounded-[20px] border-[3px] px-4 py-3 transition-all duration-200 focus-ring ${
+                    className={`w-full text-left rounded-[20px] border px-4 py-3 transition-all duration-200 focus-ring ${
                       isActive
-                        ? 'border-[#221f1a] bg-[#221f1a] text-[#fff4d6] shadow-[6px_6px_0_0_#cb6d51] -translate-y-[2px]'
-                        : 'border-[#221f1a] bg-[#fff8ea] text-[#221f1a] shadow-[4px_4px_0_0_#221f1a] hover:-translate-y-[2px] hover:shadow-[6px_6px_0_0_#221f1a]'
+                        ? 'border-transparent bg-mustard-soft text-ink shadow-soft-sm'
+                        : 'border-transparent bg-transparent text-ink hover:bg-surface hover:shadow-soft-sm'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border-[3px] border-[#221f1a] ${
-                          isActive ? 'bg-[#fff4d6] text-[#221f1a]' : `${item.color} text-[#221f1a]`
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-line ${
+                          isActive ? 'bg-mustard text-ink' : `${item.color} text-ink`
                         }`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="flex-1 text-sm sm:text-[15px] font-black leading-5">{item.label}</span>
+                        <span className="flex-1 text-sm sm:text-[15px] font-bold leading-5">{item.label}</span>
                         {item.badge && (
-                          <span className="rounded-full border-[3px] border-[#221f1a] bg-[#f9d66f] px-2 py-0.5 text-[10px] font-black tracking-[0.18em] text-[#221f1a]">
+                          <span className="rounded-full border border-line bg-mustard px-2 py-0.5 text-xs font-bold tracking-normal text-ink">
                             {item.badge}
                           </span>
                         )}
@@ -163,17 +163,17 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
         ))}
       </nav>
 
-      <div className="p-4 sm:p-5 border-t-[3px] border-[#221f1a] space-y-4 flex-shrink-0">
+      <div className="p-4 sm:p-5 border-t border-line space-y-4 flex-shrink-0">
         <button
           onClick={signOut}
-          className="neo-button w-full bg-[#e7896e] px-4 py-4 flex items-center gap-3 text-[#221f1a] font-black focus-ring"
+          className="soft-button w-full bg-terracotta px-4 py-4 flex items-center gap-3 text-ink font-bold focus-ring"
         >
           <LogOut className="w-5 h-5" />
           <span>Keluar</span>
         </button>
 
-        <div className="neo-card bg-[#87986a] p-4 text-center text-[#221f1a]">
-          <p className="text-xs font-black uppercase tracking-[0.18em]">Aman & Privat</p>
+        <div className="soft-card bg-olive-soft p-4 text-center text-ink">
+          <p className="text-xs font-bold tracking-normal">Aman & Privat</p>
           <p className="mt-1 text-xs font-semibold">Data Anda tersimpan aman.</p>
         </div>
       </div>

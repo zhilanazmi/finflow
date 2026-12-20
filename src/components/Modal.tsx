@@ -111,7 +111,7 @@ const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-[#221f1a]/60 p-4`}
+      className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-ink/60 dark:bg-black/70 p-4`}
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
@@ -119,28 +119,28 @@ const Modal: React.FC<ModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`neo-panel bg-[#fff8ea] w-full ${maxWidth} max-h-[90vh] overflow-hidden shadow-2xl`}
+        className={`soft-panel bg-surface w-full ${maxWidth} max-h-[90vh] overflow-hidden shadow-soft`}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-4 py-3 border-b-[3px] border-[#221f1a] bg-[#fff1c9]">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-line bg-mustard-soft">
             <div className="flex items-center gap-2.5 min-w-0">
               {titleIcon}
               <div className="min-w-0">
                 {title && (
-                  <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.08em] text-[#221f1a] truncate">
+                  <h2 className="text-sm sm:text-base font-bold tracking-normal text-ink truncate">
                     {title}
                   </h2>
                 )}
                 {subtitle && (
-                  <p className="text-[11px] font-semibold text-[#7b6d60] mt-0.5 truncate">{subtitle}</p>
+                  <p className="text-xs font-semibold text-muted mt-0.5 truncate">{subtitle}</p>
                 )}
               </div>
             </div>
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="neo-button bg-[#f2c1af] p-1.5 text-[#221f1a] focus-ring shrink-0"
+                className="soft-button bg-terracotta-soft p-1.5 text-ink focus-ring shrink-0"
                 aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
