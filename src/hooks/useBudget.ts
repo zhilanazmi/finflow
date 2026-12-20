@@ -152,7 +152,7 @@ export const useBudget = () => {
     transferToAccountId: dbTransaction.transfer_to_account_id,
   });
 
-  const addAccount = async (account: Omit<Account, 'id' | 'createdAt' | 'balance'>) => {
+  const addAccount = async (account: Omit<Account, 'id' | 'createdAt' | 'balance'> & { balance?: number }) => {
     if (!user) return;
 
     try {
@@ -165,7 +165,7 @@ export const useBudget = () => {
             type: account.type,
             color: account.color,
             icon: account.icon,
-            balance: 0,
+            balance: account.balance ?? 0,
             is_active: account.isActive,
           }
         ])
@@ -195,6 +195,7 @@ export const useBudget = () => {
           color: updates.color,
           icon: updates.icon,
           is_active: updates.isActive,
+          ...(updates.balance !== undefined ? { balance: updates.balance } : {}),
         })
         .eq('id', id)
         .eq('user_id', user.id);
@@ -292,6 +293,7 @@ export const useBudget = () => {
 
       // Reload accounts to get updated balances
       await loadAccounts();
+      return newTransaction;
     } catch (error) {
       console.error('Error adding transaction:', error);
       throw error;
@@ -396,9 +398,19 @@ export const useBudget = () => {
     if (!user) return;
 
     try {
-      // Get transaction details before deleting
-      const transactionToDelete = transactions.find(t => t.id === id);
-      if (!transactionToDelete) return;
+      // Get transaction details before deleting. Fall back to a DB lookup so
+      // undo works for a just-created transaction not yet in this closure.
+      let transactionToDelete = transactions.find(t => t.id === id);
+      if (!transactionToDelete) {
+        const { data, error: fetchError } = await supabase
+          .from('transactions')
+          .select('*')
+          .eq('id', id)
+          .eq('user_id', user.id)
+          .single();
+        if (fetchError || !data) throw new Error('Transaksi tidak ditemukan');
+        transactionToDelete = mapTransactionFromDB(data);
+      }
 
       const { error } = await supabase
         .from('transactions')

@@ -19,7 +19,7 @@ import {
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
 import { Account, Transaction } from '../types';
-import { formatCurrency, formatDate } from '../utils/dateUtils';
+import { formatCurrency, formatDate, formatNumberWithDots, parseFormattedNumber } from '../utils/dateUtils';
 
 const AccountManager: React.FC = () => {
   const { accounts, addAccount, updateAccount, deleteAccount, loading, transactions } = useBudget();
@@ -32,6 +32,7 @@ const AccountManager: React.FC = () => {
     type: 'other' as Account['type'],
     color: '#4F7C82',
     icon: 'Wallet',
+    balance: '',
   });
 
   const accountTypes = [
@@ -74,6 +75,12 @@ const AccountManager: React.FC = () => {
       return;
     }
 
+    const openingBalance = formData.balance ? parseFloat(parseFormattedNumber(formData.balance)) : 0;
+    if (Number.isNaN(openingBalance) || openingBalance < 0) {
+      showToast('Saldo awal tidak valid', 'error');
+      return;
+    }
+
     try {
       if (editingAccount) {
         await updateAccount(editingAccount.id, {
@@ -82,6 +89,7 @@ const AccountManager: React.FC = () => {
           color: formData.color,
           icon: formData.icon,
           isActive: true,
+          balance: openingBalance,
         });
         showToast('Akun berhasil diperbarui!', 'success');
         setEditingAccount(null);
@@ -92,6 +100,7 @@ const AccountManager: React.FC = () => {
           color: formData.color,
           icon: formData.icon,
           isActive: true,
+          balance: openingBalance,
         });
         showToast('Akun berhasil ditambahkan!', 'success');
       }
@@ -108,6 +117,7 @@ const AccountManager: React.FC = () => {
       type: 'other',
       color: '#4F7C82',
       icon: 'Wallet',
+      balance: '',
     });
     setShowAddForm(false);
     setEditingAccount(null);
@@ -119,6 +129,7 @@ const AccountManager: React.FC = () => {
       type: account.type,
       color: account.color,
       icon: account.icon,
+      balance: account.balance ? formatNumberWithDots(account.balance.toString()) : '',
     });
     setEditingAccount(account);
     setShowAddForm(true);
@@ -184,7 +195,7 @@ const AccountManager: React.FC = () => {
             <Wallet className="w-8 h-8 text-white" />
           </div>
           <div>
-            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Account Board</p>
+            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Kelola Saldo</p>
             <h2 className="text-4xl sm:text-3xl font-bold tracking-tight">Dompet & Rekening</h2>
             <p className="text-base font-semibold text-muted">Hal penting dibuat menonjol: total saldo, tambah akun, aksi lihat/edit/hapus.</p>
           </div>
@@ -212,6 +223,16 @@ const AccountManager: React.FC = () => {
         </div>
       </div>
 
+      {accounts.length > 0 && totalBalance === 0 && transactions.length === 0 && !showAddForm && (
+        <div className="soft-panel bg-teal-soft p-5 sm:p-6 fade-in">
+          <h3 className="text-lg font-bold text-ink">Langkah berikutnya: isi saldo awal</h3>
+          <p className="mt-1 font-semibold text-muted">
+            Dompetmu sudah siap, tapi saldonya masih nol. Tambah akun baru dengan saldo awal, atau edit akun yang ada lalu isi
+            kolom Saldo Saat Ini — setelah itu kamu bisa catat transaksi pertama.
+          </p>
+        </div>
+      )}
+
       {showAddForm && (
         <div className="soft-panel bg-surface-soft p-8 slide-in">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-8">
@@ -219,7 +240,7 @@ const AccountManager: React.FC = () => {
               <p className="text-xs font-bold tracking-normal text-terracotta-deep">Form Akun</p>
               <h3 className="text-2xl font-bold text-ink">{editingAccount ? 'Edit Akun' : 'Tambah Akun Baru'}</h3>
             </div>
-            <div className="soft-card bg-mustard px-4 py-3 text-sm font-bold text-ink self-start">Primary action: simpan akun</div>
+            <div className="soft-card bg-mustard px-4 py-3 text-sm font-bold text-ink self-start">Langkah berikutnya: simpan akun</div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -233,6 +254,29 @@ const AccountManager: React.FC = () => {
                 placeholder="Contoh: Bank BCA, GoPay, Tunai"
                 required
               />
+            </div>
+
+            <div className="soft-card bg-surface p-5 sm:p-6">
+              <label htmlFor="account-balance" className="block text-sm font-bold tracking-normal text-muted mb-3">
+                {editingAccount ? 'Saldo Saat Ini' : 'Saldo Awal'}
+              </label>
+              <div className="relative">
+                <input
+                  id="account-balance"
+                  type="text"
+                  inputMode="numeric"
+                  value={formData.balance}
+                  onChange={(e) => setFormData({ ...formData, balance: formatNumberWithDots(e.target.value) })}
+                  className="soft-input w-full px-5 py-4 pr-20 text-lg font-bold text-ink placeholder:text-muted focus:outline-none"
+                  placeholder="Contoh: 500.000"
+                />
+                <span className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-bold text-muted">IDR</span>
+              </div>
+              <p className="mt-2 text-sm font-semibold text-muted">
+                {editingAccount
+                  ? 'Ubah kalau saldo tercatat belum sama dengan saldo sebenarnya.'
+                  : 'Isi saldo yang sudah ada di dompet/rekening ini. Boleh dikosongkan kalau mulai dari nol.'}
+              </p>
             </div>
 
             <div className="soft-card bg-surface p-5 sm:p-6">
@@ -349,6 +393,13 @@ const AccountManager: React.FC = () => {
           </div>
           <h3 className="text-2xl font-bold text-ink mb-3">Belum ada akun</h3>
           <p className="text-muted text-lg max-w-md mx-auto font-semibold">Tambahkan akun pertama Anda untuk mulai mengelola keuangan lebih terorganisir.</p>
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="soft-button mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 bg-terracotta px-6 py-3 font-bold text-white"
+          >
+            <Plus className="w-5 h-5" />
+            Buat dompet pertama
+          </button>
         </div>
       )}
 

@@ -14,6 +14,8 @@ import {
   ArrowDownRight,
   Minus,
   Target,
+  CheckCircle2,
+  Circle,
 } from 'lucide-react';
 import { formatCurrency, getDateRange } from '../utils/dateUtils';
 import { useBudget } from '../hooks/useBudget';
@@ -74,7 +76,42 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const daysElapsed = Math.max(currentDay, 1);
   const averageDailyExpense = daysElapsed > 0 ? monthData.totalExpenses / daysElapsed : 0;
   const todayTransactionCount = todayData.transactions.length;
-  const isNewUser = accounts.length === 0 && transactions.length === 0;
+  // Sequential onboarding derived from existing state (no backend fields):
+  // 1) wallet exists, 2) opening balance filled, 3) first transaction.
+  const onboardingSteps = [
+    {
+      title: 'Buat dompet/rekening',
+      detail:
+        accounts.length > 0
+          ? `${accounts.length} dompet siap dipakai.`
+          : 'Sumber dan tujuan uangmu dicatat di sini.',
+      done: accounts.length > 0,
+    },
+    {
+      title: 'Isi saldo awal',
+      detail:
+        totalBalance !== 0
+          ? `Saldo tercatat ${formatCurrency(totalBalance)}.`
+          : 'Diisi saat buat dompet, atau edit dompet lalu isi Saldo Saat Ini.',
+      done: accounts.length > 0 && totalBalance !== 0,
+    },
+    {
+      title: 'Catat transaksi pertama',
+      detail:
+        transactions.length > 0
+          ? `${transactions.length} transaksi sudah tercatat.`
+          : 'Mulai dari jumlahnya saja, deskripsi boleh kosong.',
+      done: transactions.length > 0,
+    },
+  ];
+  const onboardingDoneCount = onboardingSteps.filter((step) => step.done).length;
+  const isSetupIncomplete = transactions.length === 0;
+  const onboardingCta =
+    accounts.length === 0
+      ? { label: 'Buat dompet pertama', tab: 'accounts' }
+      : totalBalance === 0
+        ? { label: 'Isi saldo awal', tab: 'accounts' }
+        : { label: 'Catat transaksi pertama', tab: 'add' };
 
   const formatCurrencyWithVisibility = (amount: number): string => {
     if (!isBalanceVisible) return '*** *** ***';
@@ -204,13 +241,22 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             detail: 'Pemasukan dan pengeluaran bulan ini masih setara',
           };
 
-  const heroSummary = isNewUser
+  const heroSummary = isSetupIncomplete
     ? {
         eyebrow: 'Mulai dari langkah pertama',
-        title: 'Bangun kebiasaan pencatatan sejak hari ini',
+        title:
+          accounts.length === 0
+            ? 'Buat dompet pertamamu dulu'
+            : totalBalance === 0
+              ? 'Isi saldo awal dompetmu'
+              : 'Catat transaksi pertamamu',
         description:
-          'Tambahkan transaksi pertama agar dashboard mulai menampilkan tren, perbandingan periode, dan insight yang relevan.',
-        badge: 'Siap setup',
+          accounts.length === 0
+            ? 'Transaksi butuh dompet/rekening sebagai sumber atau tujuan uang. Buat satu, isi saldo awalnya, lalu catat transaksi pertama.'
+            : totalBalance === 0
+              ? 'Dompetmu sudah siap, tapi saldonya masih nol. Isi saldo awal lewat menu Dompet & Rekening supaya pengeluaran bisa tercatat dengan benar.'
+              : 'Saldo awal sudah tercatat. Sekarang catat satu pemasukan atau pengeluaran — mulai dari jumlahnya saja.',
+        badge: `Langkah ${Math.min(onboardingDoneCount + 1, 3)} dari 3`,
       }
     : {
         eyebrow: 'Fokus utama hari ini',
@@ -324,26 +370,71 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-8 text-ink">
-      {isNewUser && (
-        <div className="soft-panel bg-teal-soft p-6 fade-in">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="p-3 bg-teal rounded-[18px] border border-line">
-                <HelpCircle className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-ink">Selamat datang di Finance Flow!</h3>
-                <p className="font-semibold text-muted">Mulai perjalanan keuangan Anda. Butuh bantuan?</p>
-              </div>
+      {isSetupIncomplete && (
+        <section aria-label="Langkah awal memakai FinFlow" className="soft-panel bg-teal-soft p-5 sm:p-6 fade-in">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold tracking-normal text-teal-deep">Mulai di sini</p>
+              <h3 className="text-xl sm:text-2xl font-bold text-ink">Tiga langkah sampai siap catat</h3>
             </div>
-            <button
-              onClick={() => onNavigate?.('help')}
-              className="soft-button px-4 py-2 bg-mustard text-ink rounded-[14px] font-bold tracking-normal"
-            >
-              Lihat Panduan
-            </button>
+            <p className="text-sm font-bold text-muted" aria-live="polite">
+              {onboardingDoneCount} dari 3 selesai
+            </p>
           </div>
-        </div>
+          <div
+            className="mt-4 h-3 overflow-hidden rounded-full border border-line bg-surface"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={3}
+            aria-valuenow={onboardingDoneCount}
+            aria-label="Kemajuan langkah awal"
+          >
+            <div
+              className="h-full rounded-full bg-olive transition-all duration-500"
+              style={{ width: `${(onboardingDoneCount / 3) * 100}%` }}
+            />
+          </div>
+          <ol className="mt-5 grid gap-3 md:grid-cols-3">
+            {onboardingSteps.map((step, index) => {
+              const isCurrent = !step.done && onboardingSteps.slice(0, index).every((prev) => prev.done);
+              return (
+                <li
+                  key={step.title}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`rounded-card border p-4 ${
+                    step.done
+                      ? 'border-line bg-olive-soft'
+                      : isCurrent
+                        ? 'border-line bg-surface shadow-soft-sm'
+                        : 'border-line bg-surface/60'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {step.done ? (
+                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-olive-deep" aria-hidden="true" />
+                    ) : (
+                      <Circle className={`mt-0.5 h-6 w-6 shrink-0 ${isCurrent ? 'text-terracotta-deep' : 'text-muted'}`} aria-hidden="true" />
+                    )}
+                    <div>
+                      <p className="font-bold text-ink">
+                        {index + 1}. {step.title}
+                        {step.done ? <span className="sr-only"> (selesai)</span> : isCurrent ? <span className="sr-only"> (langkah saat ini)</span> : null}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-muted">{step.detail}</p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <button
+            onClick={() => onNavigate?.(onboardingCta.tab)}
+            className="soft-button mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 bg-terracotta px-6 py-3 font-bold text-white"
+          >
+            <Target className="w-5 h-5" />
+            {onboardingCta.label}
+          </button>
+        </section>
       )}
 
       <div className="soft-panel bg-mustard-soft p-5 sm:p-8 fade-in overflow-hidden relative">
@@ -355,7 +446,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <div aria-hidden="true" className="parallax-fast pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-terracotta/15 blur-3xl" />
 
 
-        <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)] xl:items-stretch">
+        <div className={`relative grid gap-6 xl:items-stretch ${isSetupIncomplete ? '' : 'xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)]'}`}>
           <div className="rounded-card bg-surface/80 p-5 sm:p-7">
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -390,11 +481,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
               <div className="grid gap-3 sm:grid-cols-[auto_auto] sm:justify-start">
                 <button
-                  onClick={() => onNavigate?.('add')}
-                  className="soft-button inline-flex items-center justify-center gap-2 rounded-[18px] bg-terracotta px-6 py-4 text-white font-bold tracking-normal"
+                  onClick={() => onNavigate?.(isSetupIncomplete ? onboardingCta.tab : 'add')}
+                  className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] bg-terracotta px-6 py-4 text-white font-bold tracking-normal"
                 >
                   <Target className="w-5 h-5" />
-                  Catat Transaksi Sekarang
+                  {isSetupIncomplete ? onboardingCta.label : 'Catat Transaksi Sekarang'}
                 </button>
                 <button
                   onClick={() => onNavigate?.('help')}
@@ -407,6 +498,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           </div>
 
+          {!isSetupIncomplete && (
           <div className="flex flex-col rounded-card bg-surface/70 p-5 sm:p-6 xl:justify-between">
             <div className="mb-5">
               <div className="flex items-center gap-2 mb-1">
@@ -439,6 +531,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               ))}
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -518,7 +611,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <Wallet className="w-10 h-10 text-muted" />
             </div>
             <h4 className="text-xl font-bold text-ink mb-2">Belum ada akun</h4>
-            <p className="text-muted text-lg font-semibold">Mulai catat pengeluaran untuk melihat insight</p>
+            <p className="text-muted text-lg font-semibold">Buat dompet pertama dan isi saldo awalnya untuk mulai.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -637,7 +730,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 <BarChart3 className="w-10 h-10 text-muted" />
               </div>
               <h4 className="text-xl font-bold text-ink mb-2">Belum ada data pengeluaran</h4>
-              <p className="text-muted text-lg font-semibold">Mulai catat pengeluaran untuk melihat insight</p>
+              <p className="text-muted text-lg font-semibold">Buat dompet pertama dan isi saldo awalnya untuk mulai.</p>
             </div>
           ) : (
             <div className="space-y-5">
