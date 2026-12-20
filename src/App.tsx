@@ -17,6 +17,7 @@ import Toast from './components/Toast';
 import Auth from './components/Auth';
 import FloatingActionMenu from './components/FloatingActionMenu';
 import BottomNavigation from './components/BottomNavigation';
+import ThemeToggle from './components/ThemeToggle';
 import { useBudget } from './hooks/useBudget';
 import { useParallaxRoot } from './hooks/useParallax';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
@@ -181,6 +182,7 @@ function AppContent() {
               </button>
               <h1 className="text-xl font-bold text-ink">FinFlow</h1>
               <div className="flex items-center gap-2">
+                <ThemeToggle />
                 <PWAInstallButton variant="header" />
                 <button
                   onClick={signOut}

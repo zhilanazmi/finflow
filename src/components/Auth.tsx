@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { LogIn, UserPlus, Mail, Lock, Eye, EyeOff, Check, X, Shield, AlertTriangle, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 const useRateLimiter = (maxAttempts: number, windowMs: number) => {
   const attemptsRef = useRef<number[]>([]);
@@ -203,7 +204,8 @@ const Auth: React.FC = () => {
   const allRequirementsMet = isSignUp && password ? getPasswordRequirements(password).every((r) => r.met) : true;
 
   return (
-    <div className="min-h-screen bg-surface-soft flex items-center justify-center p-4 transition-colors duration-300 text-ink">
+    <div className="relative min-h-screen bg-surface-soft flex items-center justify-center p-4 transition-colors duration-300 text-ink">
+      <ThemeToggle className="absolute right-4 top-4 z-10" />
       <div className="w-full max-w-md">
         <div className="text-center mb-8 fade-in">
           <div className="flex items-center justify-center mb-6">

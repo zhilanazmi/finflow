@@ -15,6 +15,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 interface SidebarProps {
   activeTab: string;
@@ -79,8 +80,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
     <aside className="w-80 sm:w-72 h-full soft-panel bg-surface-soft flex flex-col m-4 lg:m-0">
       <div className="p-5 sm:p-6 border-b border-line flex-shrink-0">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <div className="soft-card bg-mustard p-3 rounded-[20px]">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="soft-card shrink-0 bg-mustard p-3 rounded-[20px]">
               <img src="/FinFlowBawah-removebg.png" alt="FinFlow" className="w-8 h-8 object-contain" />
             </div>
             <div>
@@ -90,13 +91,16 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, onClose }) =>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="soft-button lg:hidden bg-surface p-2 text-ink focus-ring"
-            aria-label="Close navigation menu"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <button
+              onClick={onClose}
+              className="soft-button lg:hidden bg-surface p-2 text-ink focus-ring"
+              aria-label="Close navigation menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
 
