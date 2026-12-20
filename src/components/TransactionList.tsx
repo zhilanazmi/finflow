@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { DURATION, EASE_OUT } from '../lib/motion';
 import { Search, Calendar, Filter, Trash2, ChevronDown, Eye, Plus, Minus, ArrowRightLeft, Wallet, Pencil, Tag, FileText, DollarSign, CreditCard, ChevronRight } from 'lucide-react';
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
@@ -290,7 +292,7 @@ const TransactionList: React.FC = () => {
       </div>
 
       {/* Transaction List */}
-      <div className="soft-panel bg-surface overflow-hidden fade-in" style={{ animationDelay: '200ms' }}>
+      <div className="soft-panel bg-surface overflow-hidden">
         <div className="p-4 sm:p-6 lg:p-8 border-b border-line bg-surface-soft flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-xs font-bold tracking-normal text-terracotta-deep">Hasil Filter</p>
@@ -314,10 +316,18 @@ const TransactionList: React.FC = () => {
         ) : (
           <div className="p-4 sm:p-5 lg:p-6 space-y-4">
             {paginatedTransactions.map((transaction, index) => (
-              <div
+              <motion.div
                 key={transaction.id}
+                // Rows arrive in reading order; delay is capped so a full
+                // page of 20 never queues a long cascade.
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: DURATION.ui,
+                  ease: EASE_OUT,
+                  delay: Math.min(index, 8) * 0.04,
+                }}
                 className="soft-card bg-surface p-4 sm:p-5 group"
-                style={{ animationDelay: `${Math.min(300 + index * 50, 800)}ms` }}
               >
                 {/* Mobile layout */}
                 <div className="sm:hidden">
@@ -411,7 +421,7 @@ const TransactionList: React.FC = () => {
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
 
             {/* Load More */}

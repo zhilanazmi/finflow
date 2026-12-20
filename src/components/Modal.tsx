@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { DURATION, EASE_IN, EASE_OUT, SPRING_SOFT } from '../lib/motion';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -101,8 +103,6 @@ const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen, getFocusableElements]);
 
-  if (!isOpen) return null;
-
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (closeOnBackdrop && e.target === e.currentTarget) {
       onClose();
@@ -110,15 +110,24 @@ const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div
+    <AnimatePresence>
+      {isOpen && (
+    <motion.div
+      key="modal-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { duration: DURATION.ui, ease: EASE_OUT } }}
+      exit={{ opacity: 0, transition: { duration: DURATION.exit, ease: EASE_IN } }}
       className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-ink/60 dark:bg-black/70 p-4`}
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div
+      <motion.div
         ref={modalRef}
+        initial={{ opacity: 0, scale: 0.97, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: SPRING_SOFT }}
+        exit={{ opacity: 0, scale: 0.98, y: 8, transition: { duration: DURATION.exit, ease: EASE_IN } }}
         className={`soft-panel bg-surface w-full ${maxWidth} max-h-[90vh] overflow-hidden shadow-soft`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -151,8 +160,10 @@ const Modal: React.FC<ModalProps> = ({
         <div className="overflow-y-auto max-h-[calc(90vh-70px)]">
           {children}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

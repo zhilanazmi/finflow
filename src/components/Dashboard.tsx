@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   Circle,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { staggerContainer, staggerItem } from '../lib/motion';
 import { formatCurrency, getDateRange } from '../utils/dateUtils';
 import { useBudget } from '../hooks/useBudget';
 
@@ -255,7 +257,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             ? 'Transaksi butuh dompet/rekening sebagai sumber atau tujuan uang. Buat satu, isi saldo awalnya, lalu catat transaksi pertama.'
             : totalBalance === 0
               ? 'Dompetmu sudah siap, tapi saldonya masih nol. Isi saldo awal lewat menu Dompet & Rekening supaya pengeluaran bisa tercatat dengan benar.'
-              : 'Saldo awal sudah tercatat. Sekarang catat satu pemasukan atau pengeluaran — mulai dari jumlahnya saja.',
+              : 'Saldo awal sudah tercatat. Sekarang catat satu pemasukan atau pengeluaran, mulai dari jumlahnya saja.',
         badge: `Langkah ${Math.min(onboardingDoneCount + 1, 3)} dari 3`,
       }
     : {
@@ -308,7 +310,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     trend,
     color = 'blue',
     supportingText,
-    delay = 0,
   }: {
     title: string;
     amount: number;
@@ -316,7 +317,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     trend: TrendMeta;
     color?: 'blue' | 'green' | 'red' | 'purple';
     supportingText: string;
-    delay?: number;
   }) => {
     const bgClasses = {
       blue: 'bg-teal-soft border-line',
@@ -343,7 +343,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       trend.direction === 'up' ? ArrowUpRight : trend.direction === 'down' ? ArrowDownRight : Minus;
 
     return (
-      <div className="soft-card bg-surface rounded-[22px] p-6 card-hover fade-in" style={{ animationDelay: `${delay}ms` }}>
+      <motion.div variants={staggerItem} className="soft-card bg-surface rounded-[22px] p-6 card-hover">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div className={`p-4 rounded-[18px] border border-line ${bgClasses[color]} relative overflow-hidden`}>
             <Icon className="w-7 h-7 text-ink relative z-10" />
@@ -364,14 +364,19 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <p className="text-xs font-bold tracking-normal text-muted">{supportingText}</p>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   };
 
   return (
-    <div className="space-y-8 text-ink">
+    <motion.div
+      className="space-y-8 text-ink"
+      variants={staggerContainer}
+      initial="hidden"
+      animate="show"
+    >
       {isSetupIncomplete && (
-        <section aria-label="Langkah awal memakai FinFlow" className="soft-panel bg-teal-soft p-5 sm:p-6 fade-in">
+        <motion.section variants={staggerItem} aria-label="Langkah awal memakai FinFlow" className="soft-panel bg-teal-soft p-5 sm:p-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-bold tracking-normal text-teal-deep">Mulai di sini</p>
@@ -434,10 +439,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <Target className="w-5 h-5" />
             {onboardingCta.label}
           </button>
-        </section>
+        </motion.section>
       )}
 
-      <div className="soft-panel bg-mustard-soft p-5 sm:p-8 fade-in overflow-hidden relative">
+      <motion.div variants={staggerItem} className="soft-panel bg-mustard-soft p-5 sm:p-8 overflow-hidden relative">
         <div
           aria-hidden="true"
           className="parallax-slow absolute -inset-y-10 inset-x-0 bg-[radial-gradient(circle_at_top_right,_rgba(233,180,76,0.26),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(203,109,81,0.16),_transparent_30%)]"
@@ -533,9 +538,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
           )}
         </div>
-      </div>
+      </motion.div>
 
-      <div className="space-y-4">
+      <motion.div variants={staggerItem} className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold tracking-normal text-muted">Ringkasan Angka Utama</p>
@@ -552,7 +557,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <motion.div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+        >
           <StatCard
             title="Total Saldo"
             amount={totalBalance}
@@ -560,7 +570,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             color={totalBalance >= 0 ? 'green' : 'red'}
             trend={balanceTrend}
             supportingText="Estimasi perubahan sejak awal bulan"
-            delay={0}
           />
           <StatCard
             title="Pemasukan Bulan Ini"
@@ -569,7 +578,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             color="green"
             trend={incomeTrend}
             supportingText="Periode pembanding: total bulan lalu"
-            delay={100}
           />
           <StatCard
             title="Pengeluaran Bulan Ini"
@@ -578,7 +586,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             color="red"
             trend={expenseTrend}
             supportingText="Turun berarti lebih efisien dari bulan lalu"
-            delay={200}
           />
           <StatCard
             title="Pengeluaran Hari Ini"
@@ -587,12 +594,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             color="purple"
             trend={todayExpenseTrend}
             supportingText="Patokan: rerata pengeluaran harian bulan berjalan"
-            delay={300}
           />
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      <div className="soft-panel bg-surface-soft p-8 fade-in" style={{ animationDelay: '400ms' }}>
+      <motion.div variants={staggerItem} className="soft-panel bg-surface-soft p-8">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center space-x-4">
             <div className="p-3 bg-teal rounded-[18px] border border-line">
@@ -615,11 +621,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {accounts.slice(0, 6).map((account, index) => (
+            {accounts.slice(0, 6).map((account) => (
               <div
                 key={account.id}
                 className="flex items-center justify-between p-4 bg-surface rounded-[18px] transition-all duration-200 border border-line hover:-translate-y-0.5"
-                style={{ animationDelay: `${500 + index * 50}ms` }}
               >
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-[14px] flex items-center justify-center border border-line" style={{ backgroundColor: account.color }}>
@@ -639,10 +644,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             ))}
           </div>
         )}
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="soft-panel bg-surface p-8 fade-in" style={{ animationDelay: '500ms' }}>
+      <motion.div variants={staggerItem} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="soft-panel bg-surface p-8">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center space-x-4">
               <div className="p-3 bg-mustard rounded-[18px] border border-line">
@@ -665,11 +670,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           ) : (
             <div className="space-y-4">
-              {monthData.transactions.slice(0, 5).map((transaction, index) => (
+              {monthData.transactions.slice(0, 5).map((transaction) => (
                 <div
                   key={transaction.id}
                   className="flex items-center justify-between p-4 bg-surface rounded-[18px] transition-all duration-200 border border-line hover:-translate-y-0.5"
-                  style={{ animationDelay: `${600 + index * 50}ms` }}
                 >
                   <div className="flex items-center space-x-4">
                     <div
@@ -711,7 +715,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           )}
         </div>
 
-        <div className="soft-panel bg-surface p-8 fade-in" style={{ animationDelay: '600ms' }}>
+        <div className="soft-panel bg-surface p-8">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center space-x-4">
               <div className="p-3 bg-terracotta rounded-[18px] border border-line">
@@ -738,7 +742,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 <div
                   key={category}
                   className="flex items-center justify-between p-4 bg-surface rounded-[18px] transition-all duration-200 border border-line hover:-translate-y-0.5"
-                  style={{ animationDelay: `${700 + index * 50}ms` }}
                 >
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-mustard rounded-[18px] flex items-center justify-center text-ink font-bold text-lg border border-line">
@@ -759,8 +762,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

@@ -1,4 +1,6 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { popVariants } from '../lib/motion';
 import { CheckCircle, XCircle, AlertCircle, Info, X } from 'lucide-react';
 import { useToast, ToastType } from '../contexts/ToastContext';
 
@@ -33,15 +35,18 @@ const Toast: React.FC = () => {
     }
   };
 
-  if (toasts.length === 0) return null;
-
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-3 max-w-sm w-[calc(100vw-2rem)] sm:w-full">
-      {toasts.map((toast, index) => (
-        <div
+    <div className="fixed top-4 right-4 z-50 space-y-3 max-w-sm w-[calc(100vw-2rem)] sm:w-full" aria-live="polite">
+      <AnimatePresence>
+      {toasts.map((toast) => (
+        <motion.div
           key={toast.id}
-          className={`soft-card border border-line flex items-start gap-3 p-4 shadow-none transition-all duration-300 slide-in ${getToastStyles(toast.type)}`}
-          style={{ animationDelay: `${index * 100}ms` }}
+          layout
+          variants={popVariants}
+          initial="hidden"
+          animate="show"
+          exit="exit"
+          className={`soft-card border border-line flex origin-top-right items-start gap-3 p-4 shadow-none ${getToastStyles(toast.type)}`}
         >
           <div className="flex-shrink-0 mt-0.5">{getToastIcon(toast.type)}</div>
           <div className="flex-1 min-w-0">
@@ -54,8 +59,9 @@ const Toast: React.FC = () => {
           >
             <X className="w-4 h-4" />
           </button>
-        </div>
+        </motion.div>
       ))}
+      </AnimatePresence>
     </div>
   );
 };

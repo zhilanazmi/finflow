@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { popVariants, pressable, staggerContainer } from '../lib/motion';
 import { Plus, X, TrendingDown, TrendingUp, ArrowRightLeft } from 'lucide-react';
 
 interface FloatingActionMenuProps {
@@ -46,34 +48,47 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
   return (
     <div className="fixed bottom-[8.25rem] right-4 z-50 sm:right-6 lg:bottom-6">
       <div className="flex flex-col items-end gap-3">
-        {isOpen && (
-          <div className="flex flex-col items-end gap-3">
-            {actions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <button
-                  key={action.label}
-                  onClick={() => handleActionClick(action.onClick)}
-                  className={`group inline-flex items-center gap-3 rounded-[18px] border border-line ${action.panel} px-4 py-3 text-sm font-bold text-ink shadow-soft-sm transition-all duration-200 hover:-translate-y-0.5`}
-                >
-                  <span>{action.label}</span>
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-[14px] border border-line ${action.className}`}>
-                    <Icon className="w-5 h-5 text-white transition-transform duration-200 group-hover:scale-110" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              key="fab-actions"
+              className="flex flex-col items-end gap-3"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="show"
+              exit="exit"
+            >
+              {actions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <motion.button
+                    key={action.label}
+                    variants={popVariants}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => handleActionClick(action.onClick)}
+                    className={`group inline-flex origin-bottom-right items-center gap-3 rounded-[18px] border border-line ${action.panel} px-4 py-3 text-sm font-bold text-ink shadow-soft-sm`}
+                  >
+                    <span>{action.label}</span>
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-[14px] border border-line ${action.className}`}>
+                      <Icon className="w-5 h-5 text-white" />
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <button
+        <motion.button
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`flex h-14 w-14 items-center justify-center rounded-full border border-line shadow-soft-sm transition-all duration-300 ${isOpen ? 'bg-terracotta' : 'bg-mustard'}`}
+          whileTap={pressable.whileTap}
+          transition={pressable.transition}
+          className={`flex h-14 w-14 items-center justify-center rounded-full border border-line shadow-soft-sm transition-colors duration-200 ${isOpen ? 'bg-terracotta' : 'bg-mustard'}`}
           aria-label="Buka aksi cepat"
           aria-expanded={isOpen}
         >
           {isOpen ? <X className="w-6 h-6 text-white" /> : <Plus className="w-6 h-6 text-ink" />}
-        </button>
+        </motion.button>
       </div>
     </div>
   );

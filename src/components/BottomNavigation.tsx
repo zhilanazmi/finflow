@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { pressable, SPRING_SOFT } from '../lib/motion';
 import {
   LayoutDashboard,
   Receipt,
@@ -55,9 +57,11 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
             if (isCenter) {
               return (
-                <button
+                <motion.button
                   key={item.id}
                   onClick={() => handleClick(item.id)}
+                  whileTap={pressable.whileTap}
+                  transition={pressable.transition}
                   className="group -mt-8 flex min-h-[3.75rem] flex-1 flex-col items-center justify-center"
                   aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
@@ -78,26 +82,30 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
                   >
                     {item.label}
                   </span>
-                </button>
+                </motion.button>
               );
             }
 
             return (
-              <button
+              <motion.button
                 key={item.id}
                 onClick={() => handleClick(item.id)}
-                className="group relative flex min-h-[3.75rem] min-w-[3.5rem] flex-1 flex-col items-center justify-center rounded-[1.5rem] px-1 py-2 transition-all duration-200"
+                whileTap={{ scale: 0.97 }}
+                transition={pressable.transition}
+                className="group relative flex min-h-[3.75rem] min-w-[3.5rem] flex-1 flex-col items-center justify-center rounded-[1.5rem] px-1 py-2"
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={item.label}
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-1 rounded-[1.35rem] transition-all duration-300 ${
-                    isActive
-                      ? 'scale-100 bg-mustard-soft opacity-100 shadow-soft-sm'
-                      : 'scale-90 bg-transparent opacity-0'
-                  }`}
-                />
+                {/* One shared pill slides to the active tab, so the eye can
+                    follow where the selection moved. */}
+                {isActive && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="bottom-nav-active-pill"
+                    transition={SPRING_SOFT}
+                    className="absolute inset-1 rounded-[1.35rem] bg-mustard-soft shadow-soft-sm"
+                  />
+                )}
                 <span className="relative flex h-7 w-10 items-center justify-center">
                   <Icon
                     className={`h-5 w-5 transition-colors duration-200 ${
@@ -112,7 +120,7 @@ const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 >
                   {item.label}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
