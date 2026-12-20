@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRightLeft, ArrowRight, Calendar, FileText, DollarSign, Wallet } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpDown, Calendar, ChevronDown, FileText, Wallet } from 'lucide-react';
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
 import { formatCurrency, formatNumberWithDots, parseFormattedNumber } from '../utils/dateUtils';
@@ -17,29 +17,30 @@ const TransferForm: React.FC = () => {
 
   const [displayAmount, setDisplayAmount] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
 
-    if (!formData.fromAccountId || !formData.toAccountId || !formData.amount || !formData.description) {
-      showToast('Mohon lengkapi semua field yang diperlukan', 'error');
+    if (!formData.fromAccountId || !formData.toAccountId) {
+      setError('Pilih dompet asal dan tujuan dulu.');
       return;
     }
-
     if (formData.fromAccountId === formData.toAccountId) {
-      showToast('Akun asal dan tujuan tidak boleh sama', 'error');
+      setError('Dompet asal dan tujuan tidak boleh sama.');
       return;
     }
-
     const amount = parseFloat(parseFormattedNumber(formData.amount));
-    if (amount <= 0 || isNaN(amount)) {
-      showToast('Jumlah transfer harus lebih besar dari nol', 'error');
+    if (!amount || amount <= 0 || Number.isNaN(amount)) {
+      setError('Isi jumlah transfer lebih dari nol.');
       return;
     }
-
     const sourceAccount = accounts.find((acc) => acc.id === formData.fromAccountId);
     if (sourceAccount && sourceAccount.balance < amount) {
-      showToast('Saldo tidak mencukupi untuk transfer ini', 'error');
+      setError(
+        `Saldo ${sourceAccount.name} (${formatCurrency(sourceAccount.balance)}) tidak cukup untuk transfer ini.`,
+      );
       return;
     }
 
@@ -50,7 +51,7 @@ const TransferForm: React.FC = () => {
         type: 'transfer',
         amount,
         category: 'Transfer',
-        description: formData.description,
+        description: formData.description.trim() || 'Transfer antar akun',
         date: formData.date,
         accountId: formData.fromAccountId,
         transferToAccountId: formData.toAccountId,
@@ -65,7 +66,7 @@ const TransferForm: React.FC = () => {
       });
       setDisplayAmount('');
 
-      showToast('Transfer berhasil dilakukan!', 'success');
+      showToast('Transfer berhasil. Saldo kedua dompet sudah diperbarui.', 'success');
     } catch {
       showToast('Gagal melakukan transfer. Silakan coba lagi.', 'error');
     } finally {
@@ -76,40 +77,36 @@ const TransferForm: React.FC = () => {
   const fromAccount = accounts.find((acc) => acc.id === formData.fromAccountId);
   const toAccount = accounts.find((acc) => acc.id === formData.toAccountId);
   const parsedAmount = parseFloat(parseFormattedNumber(formData.amount || '0')) || 0;
+  const swapAccounts = () =>
+    setFormData((prev) => ({
+      ...prev,
+      fromAccountId: prev.toAccountId,
+      toAccountId: prev.fromAccountId,
+    }));
+  const insufficient =
+    fromAccount !== undefined && parsedAmount > 0 && parsedAmount > fromAccount.balance;
   const inputBase = 'soft-input w-full px-5 py-4 text-base font-bold text-ink placeholder:text-muted focus:outline-none';
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="soft-panel bg-surface-soft p-6 sm:p-8 lg:p-10 slide-in">
-        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="soft-card bg-teal p-4 rounded-[22px]">
-              <ArrowRightLeft className="w-8 h-8 text-white" />
-            </div>
-            <div>
-              <p className="text-xs font-bold tracking-normal text-terracotta-deep">Transfer Board</p>
-              <h2 className="text-3xl sm:text-4xl font-bold leading-none text-ink">Transfer Antar Akun</h2>
-              <p className="mt-2 max-w-2xl text-sm sm:text-base font-semibold text-muted">
-                Pilih akun asal, akun tujuan, jumlah. Highlight utama: saldo sumber harus cukup.
-              </p>
-            </div>
-          </div>
+      <div className="soft-panel bg-surface p-5 sm:p-8">
+        <header className="mb-6">
+          <h2 className="text-3xl font-bold leading-none text-ink sm:text-4xl">Transfer Antar Dompet</h2>
+          <p className="mt-2 text-sm font-semibold text-muted sm:text-base">
+            Pindahkan saldo antar dompet/rekening. Total uangmu tidak berubah.
+          </p>
+        </header>
 
-          <div className="soft-card bg-mustard px-4 py-3 text-sm font-bold tracking-normal text-ink self-start">
-            Langkah: sumber → tujuan → jumlah → simpan
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-5 items-start mb-7">
-          <div className="soft-card bg-surface p-5 sm:p-6">
-            <label className="block text-sm font-bold tracking-normal text-muted mb-3">Dari Akun</label>
+        <div className="grid grid-cols-1 items-start gap-3 border-t border-line/70 pt-5 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
+          <div>
+            <label htmlFor="transfer-from" className="mb-2 block text-sm font-bold text-muted">Dari dompet</label>
             <div className="relative">
               <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
               <select
+                id="transfer-from"
                 value={formData.fromAccountId}
                 onChange={(e) => setFormData({ ...formData, fromAccountId: e.target.value, toAccountId: formData.toAccountId === e.target.value ? '' : formData.toAccountId })}
-                className={`${inputBase} pl-14 pr-5 appearance-none`}
-                required
+                className={`${inputBase} pl-14 pr-12 appearance-none`}
               >
                 <option value="">Pilih akun sumber</option>
                 {accounts.map((account) => (
@@ -118,32 +115,45 @@ const TransferForm: React.FC = () => {
                   </option>
                 ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
             </div>
-            {fromAccount ? (
-              <div className="mt-4 rounded-[18px] border border-line bg-terracotta-soft px-4 py-3 flex items-center justify-between gap-3">
-                <span className="text-sm font-bold text-ink">Saldo sumber</span>
-                <span className="text-sm font-bold text-terracotta-deep">{formatCurrency(fromAccount.balance)}</span>
-              </div>
-            ) : (
-              <p className="mt-4 text-sm font-semibold text-muted">Pilih akun sumber lebih dulu.</p>
-            )}
+            <p className="mt-2 text-sm font-semibold text-muted" aria-live="polite">
+              {fromAccount ? (
+                <>
+                  Saldo:{' '}
+                  <span className="font-bold tabular-nums text-ink">{formatCurrency(fromAccount.balance)}</span>
+                  {parsedAmount > 0 && !insufficient && (
+                    <span className="tabular-nums"> → sisa {formatCurrency(fromAccount.balance - parsedAmount)}</span>
+                  )}
+                </>
+              ) : (
+                'Pilih dompet sumber lebih dulu.'
+              )}
+            </p>
           </div>
 
-          <div className="flex justify-center pt-12 lg:pt-20">
-            <div className="soft-card bg-mustard p-4 rounded-full">
-              <ArrowRight className="w-8 h-8 text-ink" />
-            </div>
+          <div className="flex justify-center lg:pt-9">
+            <button
+              type="button"
+              onClick={swapAccounts}
+              disabled={!formData.fromAccountId && !formData.toAccountId}
+              aria-label="Tukar dompet asal dan tujuan"
+              title="Tukar dompet asal dan tujuan"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-mustard text-onbright transition-transform hover:-translate-y-0.5 disabled:opacity-40 focus-ring"
+            >
+              <ArrowUpDown className="h-5 w-5 lg:rotate-90" aria-hidden="true" />
+            </button>
           </div>
 
-          <div className="soft-card bg-surface p-5 sm:p-6">
-            <label className="block text-sm font-bold tracking-normal text-muted mb-3">Ke Akun</label>
+          <div>
+            <label htmlFor="transfer-to" className="mb-2 block text-sm font-bold text-muted">Ke dompet</label>
             <div className="relative">
               <Wallet className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
               <select
+                id="transfer-to"
                 value={formData.toAccountId}
                 onChange={(e) => setFormData({ ...formData, toAccountId: e.target.value })}
-                className={`${inputBase} pl-14 pr-5 appearance-none`}
-                required
+                className={`${inputBase} pl-14 pr-12 appearance-none`}
               >
                 <option value="">Pilih akun tujuan</option>
                 {accounts
@@ -154,37 +164,30 @@ const TransferForm: React.FC = () => {
                     </option>
                   ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
             </div>
-            {toAccount ? (
-              <div className="mt-4 rounded-[18px] border border-line bg-teal-soft px-4 py-3 flex items-center justify-between gap-3">
-                <span className="text-sm font-bold text-ink">Saldo tujuan</span>
-                <span className="text-sm font-bold text-teal-deep">{formatCurrency(toAccount.balance)}</span>
-              </div>
-            ) : (
-              <p className="mt-4 text-sm font-semibold text-muted">Pilih akun tujuan berbeda dari sumber.</p>
-            )}
+            <p className="mt-2 text-sm font-semibold text-muted" aria-live="polite">
+              {toAccount ? (
+                <>
+                  Saldo:{' '}
+                  <span className="font-bold tabular-nums text-ink">{formatCurrency(toAccount.balance)}</span>
+                  {parsedAmount > 0 && (
+                    <span className="tabular-nums"> → jadi {formatCurrency(toAccount.balance + parsedAmount)}</span>
+                  )}
+                </>
+              ) : (
+                'Pilih dompet tujuan yang berbeda dari sumber.'
+              )}
+            </p>
           </div>
         </div>
 
-        <div className="soft-panel bg-surface-soft p-5 sm:p-6 mb-7">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <form onSubmit={handleSubmit} className="mt-2 divide-y divide-line/70" noValidate>
+          <div className="grid grid-cols-1 gap-5 py-5 lg:grid-cols-2">
             <div>
-              <p className="text-xs font-bold tracking-normal text-terracotta-deep">Highlight Penting</p>
-              <p className="text-sm font-semibold text-muted">Nominal transfer harus masuk akal dan tidak melebihi saldo sumber.</p>
-            </div>
-            <div className="text-left sm:text-right">
-              <p className="text-xs font-bold tracking-normal text-muted">Jumlah Saat Ini</p>
-              <p className="text-2xl font-bold text-ink">{parsedAmount > 0 ? formatCurrency(parsedAmount) : 'Rp 0'}</p>
-            </div>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="soft-card bg-surface p-5 sm:p-6">
-              <label className="block text-sm font-bold tracking-normal text-muted mb-3">Jumlah Transfer</label>
+              <label htmlFor="transfer-amount" className="mb-2 block text-sm font-bold text-muted">Jumlah transfer</label>
               <div className="relative">
-                <DollarSign className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-lg font-bold text-muted">Rp</span>
                 <input
                   type="text"
                   value={displayAmount}
@@ -193,17 +196,16 @@ const TransferForm: React.FC = () => {
                     setDisplayAmount(formatted);
                     setFormData({ ...formData, amount: formatted });
                   }}
-                  className={`${inputBase} pl-14 pr-20 text-2xl`}
-                  placeholder="Contoh: 100.000"
+                  className={`${inputBase} pl-14 pr-5 text-3xl tabular-nums`}
+                  placeholder="0"
                   inputMode="numeric"
-                  required
-                />
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-bold tracking-normal text-muted">IDR</div>
+                  />
+                
               </div>
             </div>
 
-            <div className="soft-card bg-surface p-5 sm:p-6">
-              <label className="block text-sm font-bold tracking-normal text-muted mb-3">Tanggal</label>
+            <div>
+              <label htmlFor="transfer-date" className="mb-2 block text-sm font-bold text-muted">Tanggal</label>
               <div className="relative">
                 <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                 <input
@@ -211,40 +213,57 @@ const TransferForm: React.FC = () => {
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   className={`${inputBase} pl-14 pr-5`}
-                  required
-                />
+                  />
               </div>
             </div>
           </div>
 
-          <div className="soft-card bg-surface p-5 sm:p-6">
-            <label className="block text-sm font-bold tracking-normal text-muted mb-3">Keterangan</label>
+          <div className="py-5">
+            <label htmlFor="transfer-description" className="mb-2 block text-sm font-bold text-muted">Keterangan (opsional)</label>
             <div className="relative">
               <FileText className="absolute left-5 top-5 w-5 h-5 text-muted" />
               <input
+                id="transfer-description"
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 className={`${inputBase} pl-14 pr-5`}
-                placeholder="Contoh: pindah saldo operasional, top up e-wallet"
-                required
+                placeholder="Contoh: top up e-wallet"
               />
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="soft-card bg-surface-soft px-4 py-3 text-sm font-semibold text-muted">
-              Primary action di bawah. Pastikan akun tujuan benar.
+          <div className="py-5">
+            {(error || insufficient) && (
+              <p role="alert" className="mb-3 text-sm font-bold text-terracotta-deep">
+                {error ||
+                  `Saldo ${fromAccount?.name} (${formatCurrency(fromAccount?.balance ?? 0)}) tidak cukup untuk transfer ini.`}
+              </p>
+            )}
+            <div className="sticky bottom-24 z-10 -mx-1 flex items-center justify-between gap-3 rounded-[20px] border border-line/70 bg-surface/90 px-4 py-3 backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <p className="min-w-0 text-sm font-semibold text-muted" aria-live="polite">
+                {parsedAmount > 0 ? (
+                  <>
+                    <span className="block truncate font-bold tabular-nums text-ink">
+                      {formatCurrency(parsedAmount)}
+                    </span>
+                    <span className="block truncate">
+                      {fromAccount?.name ?? 'Dompet asal'} → {toAccount?.name ?? 'dompet tujuan'}
+                    </span>
+                  </>
+                ) : (
+                  'Isi jumlah untuk mulai.'
+                )}
+              </p>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="soft-button inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 bg-teal px-7 py-3 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus-ring"
+              >
+                <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
+                {isSubmitting ? 'Memproses…' : 'Transfer Dana'}
+              </button>
             </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting || !formData.fromAccountId || !formData.toAccountId}
-              className="soft-button px-8 py-5 bg-teal text-white text-lg font-bold tracking-normal disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-3"
-            >
-              <ArrowRightLeft className="w-6 h-6" />
-              {isSubmitting ? 'Memproses Transfer...' : 'Transfer Dana'}
-            </button>
           </div>
         </form>
       </div>

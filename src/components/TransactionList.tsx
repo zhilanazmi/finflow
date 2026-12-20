@@ -1,7 +1,18 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { DURATION, EASE_OUT } from '../lib/motion';
-import { Search, Calendar, Filter, Trash2, ChevronDown, Eye, Plus, Minus, ArrowRightLeft, Wallet, Pencil, Tag, FileText, DollarSign, CreditCard, ChevronRight } from 'lucide-react';
+import {
+  Search,
+  X,
+  Trash2,
+  ChevronDown,
+  Plus,
+  Minus,
+  ArrowRightLeft,
+  Pencil,
+  ChevronRight,
+  ReceiptText,
+} from 'lucide-react';
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
 import { formatCurrency, formatDate, formatNumberWithDots, parseFormattedNumber } from '../utils/dateUtils';
@@ -9,18 +20,38 @@ import { Transaction } from '../types';
 import Modal from './Modal';
 
 const ITEMS_PER_PAGE = 20;
+type FilterType = 'all' | 'income' | 'expense' | 'transfer';
+
+const FILTERS: { value: FilterType; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'expense', label: 'Pengeluaran' },
+  { value: 'income', label: 'Pemasukan' },
+  { value: 'transfer', label: 'Transfer' },
+];
+
+// Date group heading: relative for the two days people scan most,
+// a plain date after that. Grouping only makes sense in date order.
+const groupLabel = (date: string): string => {
+  const day = date.split('T')[0];
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (day === today) return 'Hari ini';
+  if (day === yesterday) return 'Kemarin';
+  return formatDate(date);
+};
 
 const TransactionList: React.FC = () => {
-  const { transactions, deleteTransaction, updateTransaction, loading, accounts, categories, incomeCategories } = useBudget();
+  const { transactions, deleteTransaction, updateTransaction, loading, accounts, categories, incomeCategories } =
+    useBudget();
   const { showToast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'income' | 'expense' | 'transfer'>('all');
+  const [filterType, setFilterType] = useState<FilterType>('all');
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
-  const [showFilters, setShowFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
-  // Edit modal state
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editForm, setEditForm] = useState({
     amount: '',
     category: '',
@@ -33,8 +64,7 @@ const TransactionList: React.FC = () => {
 
   const getAccountName = (accountId?: string) => {
     if (!accountId) return 'Akun tidak diketahui';
-    const account = accounts.find((acc) => acc.id === accountId);
-    return account ? account.name : 'Akun tidak ditemukan';
+    return accounts.find((acc) => acc.id === accountId)?.name ?? 'Akun tidak ditemukan';
   };
 
   const getAccountDisplayText = (transaction: Transaction) => {
@@ -44,64 +74,69 @@ const TransactionList: React.FC = () => {
     return getAccountName(transaction.accountId);
   };
 
+  const categoryColor = (transaction: Transaction): string | undefined => {
+    const list = transaction.type === 'income' ? incomeCategories : categories;
+    return list.find((c) => c.name === transaction.category)?.color;
+  };
+
   const filteredTransactions = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
     return transactions
       .filter((transaction) => {
-        const accountText = getAccountDisplayText(transaction).toLowerCase();
         const matchesSearch =
-          transaction.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          transaction.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          accountText.includes(searchTerm.toLowerCase());
-        const matchesType = filterType === 'all' || transaction.type === filterType;
-        return matchesSearch && matchesType;
+          !query ||
+          transaction.description.toLowerCase().includes(query) ||
+          transaction.category.toLowerCase().includes(query) ||
+          getAccountDisplayText(transaction).toLowerCase().includes(query);
+        return matchesSearch && (filterType === 'all' || transaction.type === filterType);
       })
-      .sort((a, b) => {
-        if (sortBy === 'date') return new Date(b.date).getTime() - new Date(a.date).getTime();
-        return b.amount - a.amount;
-      });
+      .sort((a, b) =>
+        sortBy === 'date'
+          ? new Date(b.date).getTime() - new Date(a.date).getTime()
+          : b.amount - a.amount,
+      );
+    // getAccountDisplayText reads accounts; listing it would re-sort on
+    // every render, so accounts is the real dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactions, searchTerm, filterType, sortBy, accounts]);
 
-  const paginatedTransactions = useMemo(() => {
-    return filteredTransactions.slice(0, visibleCount);
-  }, [filteredTransactions, visibleCount]);
+  const totals = useMemo(
+    () => ({
+      income: filteredTransactions
+        .filter((t) => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0),
+      expense: filteredTransactions
+        .filter((t) => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0),
+    }),
+    [filteredTransactions],
+  );
 
+  const paginatedTransactions = filteredTransactions.slice(0, visibleCount);
   const hasMore = visibleCount < filteredTransactions.length;
+  const hasActiveFilter = searchTerm.trim() !== '' || filterType !== 'all';
 
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + ITEMS_PER_PAGE);
+  const resetPage = () => setVisibleCount(ITEMS_PER_PAGE);
+  const clearFilters = () => {
+    setSearchTerm('');
+    setFilterType('all');
+    resetPage();
   };
 
-  const handleSearchChange = (value: string) => {
-    setSearchTerm(value);
-    setVisibleCount(ITEMS_PER_PAGE);
-  };
-
-  const handleFilterChange = (value: 'all' | 'income' | 'expense' | 'transfer') => {
-    setFilterType(value);
-    setVisibleCount(ITEMS_PER_PAGE);
-  };
-
-  const handleSortChange = (value: 'date' | 'amount') => {
-    setSortBy(value);
-    setVisibleCount(ITEMS_PER_PAGE);
-  };
-
-  // Edit handlers
   const handleEditOpen = (transaction: Transaction) => {
     if (transaction.type === 'transfer') {
       showToast('Transfer tidak dapat diedit. Hapus dan buat ulang jika perlu.', 'info');
       return;
     }
     setEditingTransaction(transaction);
-    const amountStr = transaction.amount.toString();
     setEditForm({
-      amount: amountStr,
+      amount: transaction.amount.toString(),
       category: transaction.category,
       description: transaction.description,
       date: transaction.date.split('T')[0],
       accountId: transaction.accountId || '',
     });
-    setEditDisplayAmount(formatNumberWithDots(amountStr));
+    setEditDisplayAmount(formatNumberWithDots(transaction.amount.toString()));
   };
 
   const handleEditClose = () => {
@@ -111,441 +146,506 @@ const TransactionList: React.FC = () => {
     setIsEditSubmitting(false);
   };
 
-  const handleEditAmountChange = (value: string) => {
-    const formatted = formatNumberWithDots(value);
-    setEditDisplayAmount(formatted);
-    setEditForm((prev) => ({ ...prev, amount: parseFormattedNumber(formatted) }));
-  };
-
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTransaction) return;
-
     const amount = parseFloat(editForm.amount);
     if (!amount || amount <= 0) {
-      showToast('Jumlah harus lebih dari 0', 'error');
+      showToast('Jumlah harus lebih dari 0.', 'error');
       return;
     }
-    if (!editForm.category || !editForm.description || !editForm.accountId) {
-      showToast('Semua field harus diisi', 'error');
+    if (!editForm.category || !editForm.description.trim() || !editForm.accountId) {
+      showToast('Kategori, deskripsi, dan dompet wajib diisi.', 'error');
       return;
     }
-
     if (editingTransaction.type === 'expense') {
       const account = accounts.find((a) => a.id === editForm.accountId);
       if (account) {
         const oldAmount = editingTransaction.accountId === editForm.accountId ? editingTransaction.amount : 0;
-        const availableBalance = account.balance + oldAmount;
-        if (amount > availableBalance) {
-          showToast('Saldo akun tidak mencukupi', 'error');
+        if (amount > account.balance + oldAmount) {
+          showToast(`Saldo ${account.name} tidak cukup untuk jumlah ini.`, 'error');
           return;
         }
       }
     }
-
     setIsEditSubmitting(true);
     try {
       await updateTransaction(editingTransaction.id, {
         amount,
         type: editingTransaction.type,
         category: editForm.category,
-        description: editForm.description,
+        description: editForm.description.trim(),
         date: editForm.date,
         accountId: editForm.accountId,
       });
-      showToast('Transaksi berhasil diperbarui', 'success');
+      showToast('Transaksi berhasil diperbarui.', 'success');
       handleEditClose();
     } catch {
-      showToast('Gagal memperbarui transaksi', 'error');
+      showToast('Gagal memperbarui transaksi. Coba lagi.', 'error');
     } finally {
       setIsEditSubmitting(false);
     }
   };
 
-  const handleDelete = async (id: string, description: string) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus "${description}"?`)) {
-      try {
-        await deleteTransaction(id);
-        showToast('Transaksi berhasil dihapus', 'success');
-      } catch {
-        showToast('Gagal menghapus transaksi', 'error');
-      }
+  const handleDeleteConfirm = async () => {
+    if (!deletingTransaction) return;
+    setIsDeleting(true);
+    try {
+      await deleteTransaction(deletingTransaction.id);
+      showToast('Transaksi berhasil dihapus.', 'success');
+      setDeletingTransaction(null);
+    } catch {
+      showToast('Gagal menghapus transaksi. Coba lagi.', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
-  const getTransactionIcon = (type: string) => {
-    switch (type) {
-      case 'income': return <Plus className="w-5 h-5 sm:w-6 sm:h-6" />;
-      case 'expense': return <Minus className="w-5 h-5 sm:w-6 sm:h-6" />;
-      case 'transfer': return <ArrowRightLeft className="w-5 h-5 sm:w-6 sm:h-6" />;
-      default: return <Minus className="w-5 h-5 sm:w-6 sm:h-6" />;
-    }
-  };
+  const typeIcon = (type: Transaction['type']) =>
+    type === 'income' ? (
+      <Plus className="h-5 w-5" aria-hidden="true" />
+    ) : type === 'transfer' ? (
+      <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
+    ) : (
+      <Minus className="h-5 w-5" aria-hidden="true" />
+    );
 
-  const getTransactionColor = (type: string) => {
-    switch (type) {
-      case 'income': return 'bg-olive';
-      case 'expense': return 'bg-terracotta';
-      case 'transfer': return 'bg-teal';
-      default: return 'bg-sand';
-    }
-  };
+  const typeChip = (type: Transaction['type']) =>
+    type === 'income'
+      ? 'bg-olive text-onbright'
+      : type === 'transfer'
+        ? 'bg-teal-soft text-teal-deep'
+        : 'bg-terracotta text-onbright';
 
-  const getAmountColor = (type: string) => {
-    switch (type) {
-      case 'income': return 'text-olive-deep';
-      case 'expense': return 'text-terracotta-deep';
-      case 'transfer': return 'text-teal-deep';
-      default: return 'text-muted';
-    }
-  };
+  const amountClass = (type: Transaction['type']) =>
+    type === 'income'
+      ? 'text-olive-deep'
+      : type === 'transfer'
+        ? 'text-teal-deep'
+        : 'text-terracotta-deep';
 
-  const getAmountPrefix = (type: string) => {
-    switch (type) {
-      case 'income': return '+';
-      case 'expense': return '-';
-      default: return '';
-    }
-  };
+  const amountPrefix = (type: Transaction['type']) =>
+    type === 'income' ? '+' : type === 'expense' ? '−' : '';
 
   const editCategoryList = editingTransaction?.type === 'income' ? incomeCategories : categories;
+  const editInput =
+    'soft-input min-h-[44px] w-full px-4 py-3 text-base font-bold text-ink placeholder:text-muted focus:outline-none';
 
   if (loading) {
     return (
-      <div className="space-y-8">
-        <div className="animate-pulse">
-          <div className="h-8 bg-surface-soft rounded w-1/3 mb-4"></div>
-          <div className="h-20 bg-surface-soft rounded-[24px] mb-6"></div>
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-20 bg-surface-soft rounded-[20px]"></div>
-            ))}
-          </div>
-        </div>
+      <div className="space-y-4" aria-busy="true" aria-label="Memuat riwayat transaksi">
+        <div className="h-9 w-56 animate-pulse rounded-full bg-surface-soft" />
+        <div className="h-14 animate-pulse rounded-[20px] bg-surface-soft" />
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="h-[76px] animate-pulse rounded-[20px] bg-surface-soft" />
+        ))}
       </div>
     );
   }
 
+  let lastGroup = '';
+
   return (
-    <div className="space-y-6 sm:space-y-8 text-ink">
-      {/* Header */}
-      <div className="fade-in">
-        <div className="flex items-center space-x-3 sm:space-x-4 mb-4">
-          <div className="soft-card bg-terracotta p-3 sm:p-4 rounded-[20px]">
-            <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-          </div>
-          <div>
-            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Scan Board</p>
-            <h2 className="text-2xl sm:text-4xl lg:text-3xl font-bold tracking-tight">Riwayat Transaksi</h2>
-            <p className="text-base sm:text-lg lg:text-base font-semibold text-muted">Info penting dibuat gampang discan: nominal, jenis, akun, tanggal.</p>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto max-w-4xl text-ink">
+      <header className="mb-5">
+        <h2 className="text-3xl font-bold leading-none sm:text-4xl">Riwayat Transaksi</h2>
+        <p className="mt-2 text-sm font-semibold text-muted sm:text-base">
+          {filteredTransactions.length} transaksi
+          {hasActiveFilter ? ' sesuai filter' : ''}
+          {totals.income > 0 && (
+            <>
+              {' · '}
+              <span className="tabular-nums text-olive-deep">+{formatCurrency(totals.income)}</span>
+            </>
+          )}
+          {totals.expense > 0 && (
+            <>
+              {' · '}
+              <span className="tabular-nums text-terracotta-deep">−{formatCurrency(totals.expense)}</span>
+            </>
+          )}
+        </p>
+      </header>
 
-      {/* Search & Filter */}
-      <div className="soft-panel bg-surface-soft p-4 sm:p-6 lg:p-8 fade-in" style={{ animationDelay: '100ms' }}>
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_auto] lg:items-end">
-          <div>
-            <label className="block text-sm font-bold tracking-normal text-muted mb-3">Cari Cepat</label>
-            <div className="relative">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-muted w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Cari transaksi, kategori, atau akun..."
-                value={searchTerm}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="soft-input w-full pl-14 pr-5 py-4 text-base sm:text-lg font-bold text-ink placeholder:text-muted focus:outline-none"
-              />
-            </div>
-          </div>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="soft-button sm:hidden w-full flex items-center justify-between py-3 px-4 bg-surface text-ink font-bold mb-1"
+      {/* Search, type chips, sort: one row of controls, no nested panel */}
+      <div className="mb-4 space-y-3">
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+          <label htmlFor="transaction-search" className="sr-only">
+            Cari transaksi, kategori, atau dompet
+          </label>
+          <input
+            id="transaction-search"
+            type="search"
+            placeholder="Cari transaksi, kategori, atau dompet"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              resetPage();
+            }}
+            className="soft-input min-h-[52px] w-full py-3 pl-12 pr-12 text-base font-bold text-ink placeholder:font-semibold placeholder:text-muted focus:outline-none"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                resetPage();
+              }}
+              aria-label="Hapus pencarian"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:text-ink focus-ring"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div
+            className="flex flex-1 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="group"
+            aria-label="Filter jenis transaksi"
           >
-            <div className="flex items-center space-x-3">
-              <Filter className="w-4 h-4" />
-              <span>Filter & Urutkan</span>
-            </div>
-            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showFilters ? 'rotate-180' : ''}`} />
-          </button>
-        </div>
-        <div className={`${showFilters ? 'block' : 'hidden'} sm:block mt-4`}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold tracking-normal text-muted mb-2">Filter Jenis</label>
-              <select value={filterType} onChange={(e) => handleFilterChange(e.target.value as any)} className="soft-input w-full px-4 py-4 text-base font-bold text-ink appearance-none focus:outline-none">
-                <option value="all">Semua Jenis</option>
-                <option value="income">Pemasukan Saja</option>
-                <option value="expense">Pengeluaran Saja</option>
-                <option value="transfer">Transfer Saja</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-bold tracking-normal text-muted mb-2">Urutkan</label>
-              <select value={sortBy} onChange={(e) => handleSortChange(e.target.value as any)} className="soft-input w-full px-4 py-4 text-base font-bold text-ink appearance-none focus:outline-none">
-                <option value="date">Tanggal Terbaru</option>
-                <option value="amount">Jumlah Terbesar</option>
-              </select>
-            </div>
+            {FILTERS.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                aria-pressed={filterType === filter.value}
+                onClick={() => {
+                  setFilterType(filter.value);
+                  resetPage();
+                }}
+                className={`min-h-[44px] shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors focus-ring ${
+                  filterType === filter.value
+                    ? 'border-line bg-mustard text-onbright'
+                    : 'border-line bg-surface text-muted hover:text-ink'
+                }`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative shrink-0">
+            <label htmlFor="transaction-sort" className="sr-only">
+              Urutkan transaksi
+            </label>
+            <select
+              id="transaction-sort"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as 'date' | 'amount');
+                resetPage();
+              }}
+              className="soft-input min-h-[44px] appearance-none py-2 pl-4 pr-10 text-sm font-bold text-ink focus:outline-none"
+            >
+              <option value="date">Terbaru</option>
+              <option value="amount">Terbesar</option>
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
 
-      {/* Transaction List */}
-      <div className="soft-panel bg-surface overflow-hidden">
-        <div className="p-4 sm:p-6 lg:p-8 border-b border-line bg-surface-soft flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs font-bold tracking-normal text-terracotta-deep">Hasil Filter</p>
-            <h3 className="text-lg sm:text-2xl font-bold text-ink">{filteredTransactions.length} Transaksi</h3>
-          </div>
-          <div className="soft-card bg-mustard px-4 py-3 text-sm font-bold text-ink self-start md:self-auto">
-            Prioritas baca: nominal → deskripsi → akun → tanggal
-          </div>
-        </div>
-
+      {/* One flat list surface; rows separated by hairlines, not cards */}
+      <section className="soft-panel overflow-hidden bg-surface" aria-label="Daftar transaksi">
         {filteredTransactions.length === 0 ? (
-          <div className="text-center py-12 sm:py-16 px-4 sm:px-6">
-            <div className="w-16 h-16 sm:w-24 sm:h-24 border border-line bg-surface-soft rounded-[24px] flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Calendar className="w-8 h-8 sm:w-12 sm:h-12 text-muted" />
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-ink mb-2 sm:mb-3">Tidak ada transaksi ditemukan</h3>
-            <p className="text-base sm:text-lg font-semibold text-muted max-w-md mx-auto">
-              {searchTerm || filterType !== 'all' ? 'Coba ubah pencarian atau filter.' : 'Mulai dengan menambahkan transaksi pertama Anda.'}
+          <div className="px-6 py-14 text-center">
+            <ReceiptText className="mx-auto mb-4 h-12 w-12 text-sand" aria-hidden="true" />
+            <h3 className="text-xl font-bold">
+              {hasActiveFilter ? 'Tidak ada yang cocok' : 'Belum ada transaksi'}
+            </h3>
+            <p className="mx-auto mt-2 max-w-sm font-semibold text-muted">
+              {hasActiveFilter
+                ? 'Coba kata kunci lain, atau hapus filter untuk melihat semua transaksi.'
+                : 'Transaksi yang kamu catat akan muncul di sini, urut dari yang terbaru.'}
             </p>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="soft-button mt-6 min-h-[44px] bg-mustard px-6 py-3 font-bold text-onbright focus-ring"
+              >
+                Hapus filter
+              </button>
+            )}
           </div>
         ) : (
-          <div className="p-4 sm:p-5 lg:p-6 space-y-4">
-            {paginatedTransactions.map((transaction, index) => (
-              <motion.div
-                key={transaction.id}
-                // Rows arrive in reading order; delay is capped so a full
-                // page of 20 never queues a long cascade.
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: DURATION.ui,
-                  ease: EASE_OUT,
-                  delay: Math.min(index, 8) * 0.04,
-                }}
-                className="soft-card bg-surface p-4 sm:p-5 group"
-              >
-                {/* Mobile layout */}
-                <div className="sm:hidden">
-                  <div className="flex items-start justify-between mb-3 gap-3">
-                    <div className="flex items-start space-x-3 min-w-0 flex-1">
-                      <div className={`w-12 h-12 rounded-[16px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
-                        {getTransactionIcon(transaction.type)}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-bold text-ink text-base truncate mb-1 ">{transaction.description}</h4>
-                        <div className="space-y-1 text-sm">
-                          <div className="font-semibold text-muted">{transaction.category}</div>
-                          <div className="flex items-center gap-2 text-muted"><Wallet className="w-3 h-3 shrink-0" /><span className="font-semibold truncate">{getAccountDisplayText(transaction)}</span></div>
-                          <div className="flex items-center gap-2 text-muted"><Calendar className="w-3 h-3 shrink-0" /><span className="font-semibold">{formatDate(transaction.date)}</span></div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-2 shrink-0">
-                      {transaction.type !== 'transfer' && (
-                        <button
-                          onClick={() => handleEditOpen(transaction)}
-                          className="soft-button bg-teal-soft p-2 text-ink focus-ring"
-                          title="Edit transaksi"
-                          aria-label={`Edit ${transaction.description}`}
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                      )}
-                      <button
-                        onClick={() => handleDelete(transaction.id, transaction.description)}
-                        className="soft-button bg-terracotta-soft p-2 text-ink focus-ring"
-                        title="Hapus transaksi"
-                        aria-label={`Hapus ${transaction.description}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className={`text-xl font-bold ${getAmountColor(transaction.type)}`}>
-                      {getAmountPrefix(transaction.type)}{formatCurrency(transaction.amount)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Desktop layout */}
-                <div className="hidden sm:flex items-center justify-between gap-5">
-                  <div className="flex items-center space-x-4 lg:space-x-6 min-w-0 flex-1">
-                    <div className={`w-12 h-12 lg:w-16 lg:h-16 rounded-[18px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(transaction.type)}`}>
-                      {getTransactionIcon(transaction.type)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-ink text-lg lg:text-xl truncate mb-2 ">{transaction.description}</h4>
-                      <div className="flex flex-col lg:flex-row lg:items-center lg:space-x-4 text-muted">
-                        <div className="font-semibold mb-1 lg:mb-0">{transaction.category}</div>
-                        <div className="flex items-center space-x-2 mb-1 lg:mb-0">
-                          <Wallet className="w-4 h-4" />
-                          <span className="font-semibold">{getAccountDisplayText(transaction)}</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Calendar className="w-4 h-4" />
-                          <span className="font-semibold">{formatDate(transaction.date)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-3 lg:space-x-4 shrink-0">
-                    <div className="text-right">
-                      <span className={`text-xl lg:text-2xl font-bold ${getAmountColor(transaction.type)}`}>
-                        {getAmountPrefix(transaction.type)}{formatCurrency(transaction.amount)}
-                      </span>
-                    </div>
-                    {transaction.type !== 'transfer' && (
-                      <button
-                        onClick={() => handleEditOpen(transaction)}
-                        className="soft-button bg-teal-soft p-2 lg:p-3 text-ink focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
-                        title="Edit transaksi"
-                        aria-label={`Edit ${transaction.description}`}
-                      >
-                        <Pencil className="w-5 h-5 lg:w-6 lg:h-6" />
-                      </button>
+          <>
+            <ul className="divide-y divide-line/70">
+              {paginatedTransactions.map((transaction, index) => {
+                const group = sortBy === 'date' ? groupLabel(transaction.date) : '';
+                const showGroup = group !== '' && group !== lastGroup;
+                if (showGroup) lastGroup = group;
+                const dot = categoryColor(transaction);
+                return (
+                  <React.Fragment key={transaction.id}>
+                    {showGroup && (
+                      <li className="bg-surface-soft/60 px-4 py-2 text-xs font-bold uppercase tracking-wide text-muted sm:px-5">
+                        {group}
+                      </li>
                     )}
-                    <button
-                      onClick={() => handleDelete(transaction.id, transaction.description)}
-                      className="soft-button bg-terracotta-soft p-2 lg:p-3 text-ink focus-ring opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
-                      title="Hapus transaksi"
-                      aria-label={`Hapus ${transaction.description}`}
+                    <motion.li
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: DURATION.ui,
+                        ease: EASE_OUT,
+                        delay: Math.min(index, 8) * 0.035,
+                      }}
+                      className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5"
                     >
-                      <Trash2 className="w-5 h-5 lg:w-6 lg:h-6" />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-
-            {/* Load More */}
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${typeChip(transaction.type)}`}
+                        aria-hidden="true"
+                      >
+                        {typeIcon(transaction.type)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-bold leading-snug">{transaction.description}</p>
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted">
+                          {dot && (
+                            <span
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: dot }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="truncate">
+                            {transaction.category} · {getAccountDisplayText(transaction)}
+                            {sortBy !== 'date' && <> · {formatDate(transaction.date)}</>}
+                          </span>
+                        </p>
+                      </div>
+                      <p
+                        className={`shrink-0 text-right text-base font-bold tabular-nums sm:text-lg ${amountClass(transaction.type)}`}
+                      >
+                        {amountPrefix(transaction.type)}
+                        {formatCurrency(transaction.amount)}
+                      </p>
+                      <div className="flex shrink-0 items-center">
+                        {transaction.type !== 'transfer' && (
+                          <button
+                            type="button"
+                            onClick={() => handleEditOpen(transaction)}
+                            aria-label={`Edit ${transaction.description}`}
+                            title="Edit transaksi"
+                            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-teal-soft hover:text-teal-deep focus-ring"
+                          >
+                            <Pencil className="h-5 w-5" aria-hidden="true" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDeletingTransaction(transaction)}
+                          aria-label={`Hapus ${transaction.description}`}
+                          title="Hapus transaksi"
+                          className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-terracotta-soft hover:text-terracotta-deep focus-ring"
+                        >
+                          <Trash2 className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </motion.li>
+                  </React.Fragment>
+                );
+              })}
+            </ul>
             {hasMore && (
-              <div className="pt-4 text-center">
+              <div className="border-t border-line/70 px-4 py-4 text-center sm:px-5">
                 <button
-                  onClick={handleLoadMore}
-                  className="soft-button bg-mustard px-8 py-4 text-ink font-bold tracking-normal inline-flex items-center gap-3"
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + ITEMS_PER_PAGE)}
+                  className="soft-button inline-flex min-h-[44px] items-center gap-2 bg-mustard px-6 py-3 font-bold text-onbright focus-ring"
                 >
-                  <span>Muat {Math.min(ITEMS_PER_PAGE, filteredTransactions.length - visibleCount)} Lagi</span>
-                  <ChevronRight className="w-5 h-5" />
+                  Muat {Math.min(ITEMS_PER_PAGE, filteredTransactions.length - visibleCount)} lagi
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
-                <p className="mt-3 text-sm font-semibold text-muted">
-                  Menampilkan {paginatedTransactions.length} dari {filteredTransactions.length} transaksi
+                <p className="mt-2 text-sm font-semibold tabular-nums text-muted">
+                  Menampilkan {paginatedTransactions.length} dari {filteredTransactions.length}
                 </p>
               </div>
             )}
-          </div>
+          </>
         )}
-      </div>
+      </section>
 
-      {/* ===== Edit Transaction Modal ===== */}
+      {/* Edit modal: same field sizes as the add form, not a cramped copy */}
       <Modal
         isOpen={!!editingTransaction}
         onClose={handleEditClose}
         title="Edit Transaksi"
-        maxWidth="max-w-[340px]"
-        showCloseButton={true}
-        titleIcon={
-          editingTransaction && (
-            <div className={`w-8 h-8 rounded-[10px] border border-line flex items-center justify-center text-white shrink-0 ${getTransactionColor(editingTransaction.type)}`}>
-              <Pencil className="w-3.5 h-3.5" />
-            </div>
-          )
-        }
+        maxWidth="max-w-md"
+        showCloseButton
       >
         {editingTransaction && (
-          <form onSubmit={handleEditSubmit} className="px-4 pt-3 pb-4 space-y-2.5">
-            {/* Amount - prominent */}
+          <form onSubmit={handleEditSubmit} className="space-y-4 px-5 pb-5 pt-2">
             <div>
-              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Jumlah</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={editDisplayAmount}
-                onChange={(e) => handleEditAmountChange(e.target.value)}
-                className="soft-input w-full px-3 py-2 text-base font-bold text-ink placeholder:text-muted focus:outline-none"
-                placeholder="0"
-                required
-              />
-            </div>
-
-            {/* Akun & Kategori */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Akun</label>
-                <select
-                  value={editForm.accountId}
-                  onChange={(e) => setEditForm((prev) => ({ ...prev, accountId: e.target.value }))}
-                  className="soft-input w-full px-2.5 py-2 text-xs font-bold text-ink appearance-none focus:outline-none"
+              <label htmlFor="edit-amount" className="mb-2 block text-sm font-bold text-muted">
+                Jumlah
+              </label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-muted">Rp</span>
+                <input
+                  id="edit-amount"
+                  type="text"
+                  inputMode="numeric"
+                  value={editDisplayAmount}
+                  onChange={(e) => {
+                    const formatted = formatNumberWithDots(e.target.value);
+                    setEditDisplayAmount(formatted);
+                    setEditForm((prev) => ({ ...prev, amount: parseFormattedNumber(formatted) }));
+                  }}
+                  className={`${editInput} pl-12 text-xl tabular-nums`}
+                  placeholder="0"
                   required
-                >
-                  <option value="">Pilih</option>
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>{a.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Kategori</label>
-                <select
-                  value={editForm.category}
-                  onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
-                  className="soft-input w-full px-2.5 py-2 text-xs font-bold text-ink appearance-none focus:outline-none"
-                  required
-                >
-                  <option value="">Pilih</option>
-                  {editCategoryList.map((c) => (
-                    <option key={c.id} value={c.name}>{c.name}</option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
-
-            {/* Deskripsi */}
             <div>
-              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Deskripsi</label>
+              <label htmlFor="edit-description" className="mb-2 block text-sm font-bold text-muted">
+                Deskripsi
+              </label>
               <input
+                id="edit-description"
                 type="text"
                 value={editForm.description}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                className="soft-input w-full px-3 py-2 text-xs font-bold text-ink placeholder:text-muted focus:outline-none"
-                placeholder="Deskripsi"
+                className={editInput}
                 required
               />
             </div>
-
-            {/* Tanggal */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="edit-category" className="mb-2 block text-sm font-bold text-muted">
+                  Kategori
+                </label>
+                <div className="relative">
+                  <select
+                    id="edit-category"
+                    value={editForm.category}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
+                    className={`${editInput} appearance-none pr-10`}
+                    required
+                  >
+                    <option value="">Pilih kategori</option>
+                    {editCategoryList.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="edit-account" className="mb-2 block text-sm font-bold text-muted">
+                  Dompet / Rekening
+                </label>
+                <div className="relative">
+                  <select
+                    id="edit-account"
+                    value={editForm.accountId}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, accountId: e.target.value }))}
+                    className={`${editInput} appearance-none pr-10`}
+                    required
+                  >
+                    <option value="">Pilih dompet</option>
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </div>
             <div>
-              <label className="text-xs font-bold tracking-normal text-muted mb-1 block">Tanggal</label>
+              <label htmlFor="edit-date" className="mb-2 block text-sm font-bold text-muted">
+                Tanggal
+              </label>
               <input
+                id="edit-date"
                 type="date"
                 value={editForm.date}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, date: e.target.value }))}
-                className="soft-input w-full px-3 py-2 text-xs font-bold text-ink focus:outline-none"
+                className={editInput}
                 required
               />
             </div>
-
-            {/* Buttons */}
-            <div className="flex gap-2 pt-1">
-              <button type="button" onClick={handleEditClose} className="soft-button flex-1 py-2.5 bg-surface-soft text-ink font-bold text-xs">
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleEditClose}
+                className="soft-button min-h-[44px] flex-1 bg-surface-soft px-5 py-3 font-bold text-ink focus-ring"
+              >
                 Batal
               </button>
-              <button type="submit" disabled={isEditSubmitting} className="soft-button flex-1 py-2.5 bg-teal text-white font-bold text-xs disabled:opacity-50">
-                {isEditSubmitting ? (
-                  <div className="flex items-center justify-center gap-1.5">
-                    <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Simpan...</span>
-                  </div>
-                ) : 'Simpan'}
+              <button
+                type="submit"
+                disabled={isEditSubmitting}
+                className="soft-button min-h-[44px] flex-1 bg-teal px-5 py-3 font-bold text-white disabled:opacity-50 focus-ring"
+              >
+                {isEditSubmitting ? 'Menyimpan…' : 'Simpan perubahan'}
               </button>
             </div>
           </form>
+        )}
+      </Modal>
+
+      {/* Delete confirmation in-app, replacing window.confirm */}
+      <Modal
+        isOpen={!!deletingTransaction}
+        onClose={() => setDeletingTransaction(null)}
+        title="Hapus transaksi ini?"
+        maxWidth="max-w-md"
+        showCloseButton
+      >
+        {deletingTransaction && (
+          <div className="space-y-5 px-5 pb-5 pt-2">
+            <p className="font-semibold text-muted">
+              <span className="font-bold text-ink">{deletingTransaction.description}</span>
+              {' · '}
+              {deletingTransaction.category}
+              {' · '}
+              <span className={`font-bold tabular-nums ${amountClass(deletingTransaction.type)}`}>
+                {amountPrefix(deletingTransaction.type)}
+                {formatCurrency(deletingTransaction.amount)}
+              </span>
+              <span className="mt-2 block">
+                Saldo {getAccountDisplayText(deletingTransaction)} akan disesuaikan. Tindakan ini tidak
+                bisa diurungkan.
+              </span>
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setDeletingTransaction(null)}
+                className="soft-button min-h-[44px] flex-1 bg-surface-soft px-5 py-3 font-bold text-ink focus-ring"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting}
+                className="soft-button min-h-[44px] flex-1 bg-terracotta px-5 py-3 font-bold text-onbright disabled:opacity-50 focus-ring"
+              >
+                {isDeleting ? 'Menghapus…' : 'Hapus transaksi'}
+              </button>
+            </div>
+          </div>
         )}
       </Modal>
     </div>
