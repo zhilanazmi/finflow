@@ -6,9 +6,6 @@ import {
   X,
   Trash2,
   ChevronDown,
-  Plus,
-  Minus,
-  ArrowRightLeft,
   Pencil,
   ChevronRight,
   ReceiptText,
@@ -231,22 +228,6 @@ const TransactionList: React.FC = () => {
     }
   };
 
-  const typeIcon = (type: Transaction['type']) =>
-    type === 'income' ? (
-      <Plus className="h-5 w-5" aria-hidden="true" />
-    ) : type === 'transfer' ? (
-      <ArrowRightLeft className="h-5 w-5" aria-hidden="true" />
-    ) : (
-      <Minus className="h-5 w-5" aria-hidden="true" />
-    );
-
-  const typeChip = (type: Transaction['type']) =>
-    type === 'income'
-      ? 'bg-olive text-onbright'
-      : type === 'transfer'
-        ? 'bg-teal-soft text-teal-deep'
-        : 'bg-terracotta text-onbright';
-
   const amountClass = (type: Transaction['type']) =>
     type === 'income'
       ? 'text-olive-deep'
@@ -428,46 +409,49 @@ const TransactionList: React.FC = () => {
                         ease: EASE_OUT,
                         delay: Math.min(index, 8) * 0.035,
                       }}
-                      className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5"
+                      className="flex items-center gap-2 px-4 py-3.5 sm:gap-3 sm:px-5"
                     >
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${typeChip(transaction.type)}`}
-                        aria-hidden="true"
-                      >
-                        {typeIcon(transaction.type)}
-                      </span>
+                      {/* Row reads deskripsi, then kategori, then jumlah.
+                          Account stays as quiet context under kategori. */}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-bold leading-snug">{transaction.description}</p>
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted">
-                          {dot && (
-                            <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: dot }}
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="truncate">
-                            {transaction.category} · {getAccountDisplayText(transaction)}
+                        <p className="truncate text-base font-extrabold leading-snug sm:text-lg">
+                          {transaction.description}
+                        </p>
+                        <p className="mt-1 flex min-w-0 items-center gap-1.5">
+                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-soft px-2.5 py-1 text-xs font-bold text-ink">
+                            {dot && (
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: dot }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="truncate">{transaction.category}</span>
+                          </span>
+                          <span className="truncate text-xs font-semibold text-muted/80">
+                            {getAccountDisplayText(transaction)}
                             {sortBy !== 'date' && <> · {formatDate(transaction.date)}</>}
                           </span>
                         </p>
                       </div>
                       <p
-                        className={`shrink-0 text-right text-base font-bold tabular-nums sm:text-lg ${amountClass(transaction.type)}`}
+                        className={`shrink-0 text-right text-lg font-extrabold tabular-nums sm:text-xl ${amountClass(transaction.type)}`}
                       >
                         {amountPrefix(transaction.type)}
                         {formatCurrency(transaction.amount)}
                       </p>
-                      <div className="flex shrink-0 items-center">
+                      {/* Edit/hapus stay deliberately small and quiet so
+                          they never compete with deskripsi or jumlah. */}
+                      <div className="-mr-1 flex shrink-0 items-center">
                         {transaction.type !== 'transfer' && (
                           <button
                             type="button"
                             onClick={() => handleEditOpen(transaction)}
                             aria-label={`Edit ${transaction.description}`}
                             title="Edit transaksi"
-                            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-teal-soft hover:text-teal-deep focus-ring"
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-muted/70 transition-colors hover:bg-teal-soft hover:text-teal-deep focus-ring"
                           >
-                            <Pencil className="h-5 w-5" aria-hidden="true" />
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
                           </button>
                         )}
                         <button
@@ -475,9 +459,9 @@ const TransactionList: React.FC = () => {
                           onClick={() => setDeletingTransaction(transaction)}
                           aria-label={`Hapus ${transaction.description}`}
                           title="Hapus transaksi"
-                          className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-terracotta-soft hover:text-terracotta-deep focus-ring"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-muted/70 transition-colors hover:bg-terracotta-soft hover:text-terracotta-deep focus-ring"
                         >
-                          <Trash2 className="h-5 w-5" aria-hidden="true" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </motion.li>
