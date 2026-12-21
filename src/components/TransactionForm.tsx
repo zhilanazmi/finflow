@@ -13,7 +13,10 @@ import {
   Home,
   RotateCcw,
   Undo2,
+  AlertCircle,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { SPRING } from '../lib/motion';
 import { useBudget } from '../hooks/useBudget';
 import { useToast } from '../contexts/ToastContext';
 import { Transaction } from '../types';
@@ -44,6 +47,23 @@ interface SavedSummary {
 const LAST_ACCOUNT_KEY = 'finflow:lastAccountId';
 const QUICK_AMOUNTS = [10000, 20000, 50000, 100000, 500000];
 const todayString = () => new Date().toISOString().split('T')[0];
+const yesterdayString = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return date.toISOString().split('T')[0];
+};
+const formatLongDate = (value: string): string => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return '';
+  const [, year, month, day] = match.map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
 
 const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialType = 'expense', initialTemplate }) => {
   const { addTransaction, deleteTransaction, categories, incomeCategories, accounts } = useBudget();
@@ -61,10 +81,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     initialTemplate?.amount ? formatNumberWithDots(initialTemplate.amount.toString()) : ''
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<SavedSummary | null>(null);
   const amountRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLInputElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
 
   // Preselect last-used account (or first) once accounts are available.
@@ -109,6 +130,16 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     setErrors((prev) => ({ ...prev, category: '' }));
   };
 
+  const isValidDate = (value: string): boolean => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return false;
+    const [, year, month, day] = match.map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    );
+  };
+
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (!formData.amount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -119,9 +150,26 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     if (insufficientBalance && selectedAccount) {
       next.accountId = `Saldo ${selectedAccount.name} (${formatCurrency(selectedAccount.balance)}) tidak cukup untuk pengeluaran ini.`;
     }
+    if (!isValidDate(formData.date)) next.date = 'Tanggal wajib diisi dengan tanggal yang valid.';
+    if (!formData.description.trim()) next.description = 'Deskripsi wajib diisi.';
     setErrors(next);
+    if (next.date) {
+      dateRef.current?.focus();
+      dateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (next.description) {
+      descriptionRef.current?.focus();
+      descriptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return Object.keys(next).length === 0;
   };
+
+  const missingFields = [
+    ...(!formData.amount || Number.isNaN(parsedAmount) || parsedAmount <= 0 ? ['jumlah'] : []),
+    ...(!formData.category ? ['kategori'] : []),
+    ...(!formData.accountId ? ['dompet'] : []),
+    ...(!isValidDate(formData.date) ? ['tanggal'] : []),
+    ...(!formData.description.trim() ? ['deskripsi'] : []),
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,7 +177,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
 
     setIsSubmitting(true);
     try {
-      const description = formData.description.trim() || formData.category;
+      const description = formData.description.trim();
       const transaction: Omit<Transaction, 'id' | 'createdAt'> = {
         type: formData.type,
         amount: parsedAmount,
@@ -164,7 +212,6 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
   const handleAddAnother = () => {
     setSaved(null);
     setErrors({});
-    setDetailOpen(false);
     setDisplayAmount('');
     setFormData((prev) => ({
       ...prev,
@@ -191,28 +238,22 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
     'soft-input w-full px-5 py-4 text-base font-bold text-ink placeholder:text-muted focus:outline-none';
 
   const header = (
-    <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex items-start gap-4">
-        <div className="soft-card bg-mustard p-4 rounded-[22px]">
-          <Plus className="w-8 h-8 text-ink" />
-        </div>
-        <div>
-          <p className="text-xs font-bold tracking-normal text-terracotta-deep">Catat Cepat</p>
-          <h2 className="text-3xl sm:text-4xl font-bold leading-none text-ink">Tambah Transaksi</h2>
-          <p className="mt-2 max-w-2xl text-sm sm:text-base font-semibold text-muted">
-            Mulai dari jumlah, pilih kategori, lalu simpan. Detail lain boleh menyusul.
-          </p>
-        </div>
+    <div className="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h2 className="text-3xl font-bold leading-none text-ink sm:text-4xl">Tambah Transaksi</h2>
+        <p className="mt-2 text-sm font-semibold text-muted sm:text-base">
+          Isi jumlah, kategori, dompet, tanggal, dan deskripsi.
+        </p>
       </div>
       {onNavigate && (
         <button
           type="button"
           onClick={() => onNavigate('help')}
-          className="soft-button min-h-[44px] bg-teal px-5 py-3 text-white font-bold tracking-normal focus-ring flex items-center gap-2 self-start"
-          title="Buka Panduan Cara Tambah Transaksi"
+          className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3 py-2 font-bold text-teal-deep transition-colors hover:bg-teal-soft focus-ring"
+          title="Buka panduan cara tambah transaksi"
         >
-          <HelpCircle className="w-5 h-5" />
-          Panduan
+          <HelpCircle className="h-5 w-5" aria-hidden="true" />
+          <span className="hidden sm:inline">Panduan</span>
         </button>
       )}
     </div>
@@ -221,12 +262,10 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
   if (accounts.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="soft-panel bg-surface-soft p-6 sm:p-8 lg:p-10 slide-in">
+        <div className="soft-panel bg-surface p-5 sm:p-8">
           {header}
-          <div className="soft-card bg-surface p-6 sm:p-8 text-center">
-            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[24px] border border-line bg-mustard-soft">
-              <Wallet className="w-10 h-10 text-ink" />
-            </div>
+          <div className="border-t border-line/70 pt-8 text-center">
+            <Wallet className="mx-auto mb-4 h-12 w-12 text-sand" aria-hidden="true" />
             <h3 className="text-2xl font-bold text-ink">Buat dompet dulu, baru catat transaksi</h3>
             <p className="mx-auto mt-2 max-w-md font-semibold text-muted">
               Transaksi perlu dompet/rekening sebagai sumber atau tujuan uang. Buat satu dompet, isi saldo awalnya, lalu
@@ -236,7 +275,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
               <button
                 type="button"
                 onClick={() => onNavigate?.('accounts')}
-                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-terracotta px-6 py-3 font-bold text-white"
+                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-mustard px-6 py-3 font-bold text-onbright focus-ring"
               >
                 <Wallet className="w-5 h-5" />
                 Buat dompet pertama
@@ -259,9 +298,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
   if (saved) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="soft-panel bg-surface-soft p-6 sm:p-8 lg:p-10 slide-in">
+        <div className="soft-panel bg-surface p-5 sm:p-8">
           {header}
-          <div className="soft-card bg-olive-soft p-6 sm:p-8 text-center" role="status">
+          <div className="border-t border-line/70 pt-8 text-center" role="status">
             <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-olive-deep" aria-hidden="true" />
             <h3 ref={successHeadingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-bold text-ink focus:outline-none">
               {saved.type === 'income' ? 'Pemasukan' : 'Pengeluaran'} tersimpan
@@ -278,7 +317,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
               <button
                 type="button"
                 onClick={() => onNavigate?.('transactions')}
-                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-teal px-6 py-3 font-bold text-white"
+                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-mustard px-6 py-3 font-bold text-onbright focus-ring"
               >
                 <History className="w-5 h-5" />
                 Lihat Riwayat
@@ -286,7 +325,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
               <button
                 type="button"
                 onClick={handleAddAnother}
-                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-mustard px-6 py-3 font-bold text-ink"
+                className="soft-button inline-flex min-h-[44px] items-center justify-center gap-2 bg-surface-soft px-6 py-3 font-bold text-ink focus-ring"
               >
                 <RotateCcw className="w-5 h-5" />
                 Tambah Lagi
@@ -318,55 +357,61 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="soft-panel bg-surface-soft p-6 sm:p-8 lg:p-10 slide-in">
+      <div className="soft-panel bg-surface p-5 sm:p-8">
         {header}
 
-        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-          {/* Type toggle */}
-          <div className="soft-card bg-surface-soft p-5 sm:p-6 fade-in">
-            <span className="block text-sm font-bold tracking-normal text-muted mb-4">Jenis Transaksi</span>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <button
-                type="button"
-                aria-pressed={formData.type === 'expense'}
-                onClick={() => switchType('expense')}
-                className={`min-h-[44px] rounded-[20px] border px-4 py-4 text-left transition-all duration-200 focus-ring ${
-                  formData.type === 'expense'
-                    ? 'border-line bg-terracotta text-white shadow-soft-sm -translate-y-0.5'
-                    : 'border-line bg-surface text-ink shadow-soft-sm hover:-translate-y-0.5'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Minus className="w-6 h-6 shrink-0" />
-                  <span>
-                    <span className="block text-base sm:text-lg font-bold">Pengeluaran</span>
-                    <span className="block text-sm font-semibold opacity-90">Uang keluar</span>
-                  </span>
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={formData.type === 'income'}
-                onClick={() => switchType('income')}
-                className={`min-h-[44px] rounded-[20px] border px-4 py-4 text-left transition-all duration-200 focus-ring ${
-                  formData.type === 'income'
-                    ? 'border-line bg-olive text-ink shadow-soft-sm -translate-y-0.5'
-                    : 'border-line bg-surface text-ink shadow-soft-sm hover:-translate-y-0.5'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Plus className="w-6 h-6 shrink-0" />
-                  <span>
-                    <span className="block text-base sm:text-lg font-bold">Pemasukan</span>
-                    <span className="block text-sm font-semibold opacity-90">Uang masuk</span>
-                  </span>
-                </span>
-              </button>
+        <form onSubmit={handleSubmit} className="divide-y divide-line/70" noValidate>
+          {/* Type toggle: one segmented control, pill slides to the
+              chosen side so the switch reads as one decision. */}
+          <div className="py-5 first:pt-0">
+            <span id="transaction-type-label" className="mb-3 block text-sm font-bold text-muted">
+              Jenis Transaksi
+            </span>
+            <div
+              role="group"
+              aria-labelledby="transaction-type-label"
+              className="grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-soft p-1"
+            >
+              {(
+                [
+                  { value: 'expense', label: 'Pengeluaran', hint: 'Uang keluar', Icon: Minus, active: 'bg-terracotta' },
+                  { value: 'income', label: 'Pemasukan', hint: 'Uang masuk', Icon: Plus, active: 'bg-olive' },
+                ] as const
+              ).map(({ value, label, hint, Icon, active }) => {
+                const selected = formData.type === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => switchType(value)}
+                    className={`relative min-h-[52px] rounded-full px-3 py-2 text-left focus-ring ${
+                      selected ? 'text-onbright' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="transaction-type-pill"
+                        transition={SPRING}
+                        className={`absolute inset-0 rounded-full ${active}`}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative flex items-center justify-center gap-2">
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span className="leading-tight">
+                        <span className="block font-bold">{label}</span>
+                        <span className="hidden text-xs font-semibold opacity-80 sm:block">{hint}</span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Amount first */}
-          <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+          <div className="py-5">
             <label htmlFor="amount" className="block text-sm font-bold tracking-normal text-muted mb-3">
               Jumlah
             </label>
@@ -379,7 +424,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                 value={displayAmount}
                 onChange={(e) => setAmount(e.target.value)}
                 className={`${inputBase} pl-14 pr-5 text-3xl tabular-nums ${errors.amount ? 'border-terracotta' : ''}`}
-                placeholder="50.000"
+                placeholder="0"
                 inputMode="numeric"
                 autoComplete="off"
                 aria-invalid={Boolean(errors.amount)}
@@ -411,7 +456,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
           </div>
 
           {/* Category chips primary, select for full list */}
-          <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+          <div className="py-5">
             <label htmlFor="category" className="block text-sm font-bold tracking-normal text-muted mb-3">
               Kategori
             </label>
@@ -449,17 +494,18 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                   setFormData((prev) => ({ ...prev, category: e.target.value }));
                   setErrors((prev) => ({ ...prev, category: '' }));
                 }}
-                className={`${inputBase} pl-14 pr-5 appearance-none ${errors.category ? 'border-terracotta' : ''}`}
+                className={`${inputBase} pl-14 pr-12 appearance-none ${errors.category ? 'border-terracotta' : ''}`}
                 aria-invalid={Boolean(errors.category)}
                 aria-describedby={errors.category ? 'category-error' : undefined}
               >
-                <option value="">Semua kategori…</option>
+                <option value="">Semua kategori</option>
                 {availableCategories.map((category) => (
                   <option key={category.id} value={category.name}>
                     {category.name}
                   </option>
                 ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
             </div>
             {errors.category && (
               <p id="category-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
@@ -469,7 +515,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
           </div>
 
           {/* Account */}
-          <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
+          <div className="py-5">
             <label htmlFor="account" className="block text-sm font-bold tracking-normal text-muted mb-3">
               Dompet / Rekening
             </label>
@@ -482,7 +528,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                   setFormData((prev) => ({ ...prev, accountId: e.target.value }));
                   setErrors((prev) => ({ ...prev, accountId: '' }));
                 }}
-                className={`${inputBase} pl-14 pr-5 appearance-none ${errors.accountId || insufficientBalance ? 'border-terracotta' : ''}`}
+                className={`${inputBase} pl-14 pr-12 appearance-none ${errors.accountId || insufficientBalance ? 'border-terracotta' : ''}`}
                 aria-invalid={Boolean(errors.accountId || insufficientBalance)}
                 aria-describedby={errors.accountId || insufficientBalance ? 'account-error' : undefined}
               >
@@ -493,15 +539,25 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
                   </option>
                 ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
             </div>
-            {selectedAccount && (
-              <div className="mt-4 rounded-[18px] border border-line bg-surface-soft px-4 py-3 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-full border border-line" style={{ backgroundColor: selectedAccount.color }} />
-                  <span className="text-sm font-bold text-ink">{selectedAccount.name}</span>
+            {selectedAccount && !insufficientBalance && (
+              <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted">
+                <span
+                  className="h-3 w-3 shrink-0 rounded-full"
+                  style={{ backgroundColor: selectedAccount.color }}
+                  aria-hidden="true"
+                />
+                Saldo {selectedAccount.name}:{' '}
+                <span className="font-bold tabular-nums text-ink">
+                  {formatCurrency(selectedAccount.balance)}
                 </span>
-                <span className="text-sm font-bold tabular-nums text-teal-deep">{formatCurrency(selectedAccount.balance)}</span>
-              </div>
+                {formData.type === 'expense' && !Number.isNaN(parsedAmount) && parsedAmount > 0 && (
+                  <span className="tabular-nums">
+                    → sisa {formatCurrency(selectedAccount.balance - parsedAmount)}
+                  </span>
+                )}
+              </p>
             )}
             {(errors.accountId || insufficientBalance) && (
               <p id="account-error" role="alert" className="mt-2 text-sm font-bold text-terracotta-deep">
@@ -511,74 +567,134 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ onNavigate, initialTy
             )}
           </div>
 
-          {/* Optional detail: date + description */}
-          <div className="soft-card bg-surface p-5 sm:p-6 fade-in">
-            <button
-              type="button"
-              aria-expanded={detailOpen}
-              aria-controls="transaction-detail"
-              onClick={() => setDetailOpen((open) => !open)}
-              className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-ring rounded-[14px]"
-            >
-              <span className="font-bold text-ink">
-                Detail <span className="font-semibold text-muted">(opsional)</span>
-                <span className="block text-sm font-semibold text-muted">
-                  Tanggal: {formData.date === todayString() ? 'Hari ini' : formData.date}
-                  {formData.description.trim() ? ` · ${formData.description.trim()}` : ' · Deskripsi kosong'}
-                </span>
-              </span>
-              <ChevronDown className={`h-5 w-5 shrink-0 text-muted transition-transform duration-200 ${detailOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {detailOpen && (
-              <div id="transaction-detail" className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div>
-                  <label htmlFor="date" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                    Tanggal
-                  </label>
-                  <div className="relative">
-                    <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                    <input
-                      type="date"
-                      id="date"
-                      value={formData.date}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
-                      className={`${inputBase} pl-14 pr-5`}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="description" className="block text-sm font-bold tracking-normal text-muted mb-3">
-                    Deskripsi (opsional)
-                  </label>
-                  <div className="relative">
-                    <FileText className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                    <input
-                      type="text"
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                      className={`${inputBase} pl-14 pr-5`}
-                      placeholder="Contoh: makan siang, gaji bulanan"
-                    />
-                  </div>
-                  <p className="mt-2 text-sm font-semibold text-muted">Kosongkan saja — nama kategori akan dipakai.</p>
-                </div>
+          {/* Deskripsi dan tanggal: wajib, mengalir sebagai field biasa */}
+          <div className="grid grid-cols-1 gap-5 py-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div>
+              <label htmlFor="description" className="mb-3 block text-sm font-bold tracking-normal text-muted">
+                Deskripsi <span aria-hidden="true" className="text-terracotta-deep">*</span>
+                <span className="sr-only">(wajib diisi)</span>
+              </label>
+              <div className="relative">
+                <FileText className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+                <input
+                  ref={descriptionRef}
+                  type="text"
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, description: e.target.value }));
+                    setErrors((prev) => ({ ...prev, description: '' }));
+                  }}
+                  className={`${inputBase} pl-14 pr-5 ${errors.description ? 'border-terracotta' : ''}`}
+                  placeholder={
+                    formData.type === 'income'
+                      ? 'Contoh: gaji bulan Desember'
+                      : 'Contoh: makan siang di warteg'
+                  }
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.description)}
+                  aria-describedby={errors.description ? 'description-error' : undefined}
+                />
               </div>
-            )}
+              {errors.description ? (
+                <p id="description-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-terracotta-deep">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {errors.description}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm font-semibold text-muted">
+                  Tulis singkat saja, yang penting kamu ingat ini transaksi apa.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="date" className="mb-3 block text-sm font-bold tracking-normal text-muted">
+                Tanggal <span aria-hidden="true" className="text-terracotta-deep">*</span>
+                <span className="sr-only">(wajib diisi)</span>
+              </label>
+              <div className="relative">
+                <Calendar className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+                <input
+                  ref={dateRef}
+                  type="date"
+                  id="date"
+                  value={formData.date}
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, date: e.target.value }));
+                    setErrors((prev) => ({ ...prev, date: '' }));
+                  }}
+                  className={`${inputBase} pl-14 pr-5 ${errors.date ? 'border-terracotta' : ''}`}
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.date)}
+                  aria-describedby={errors.date ? 'date-error' : 'date-hint'}
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Pilih tanggal cepat">
+                {[
+                  { label: 'Hari ini', value: todayString() },
+                  { label: 'Kemarin', value: yesterdayString() },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    aria-pressed={formData.date === option.value}
+                    onClick={() => {
+                      setFormData((prev) => ({ ...prev, date: option.value }));
+                      setErrors((prev) => ({ ...prev, date: '' }));
+                    }}
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                      formData.date === option.value
+                        ? 'border-line bg-mustard text-ink shadow-soft-sm'
+                        : 'border-line bg-surface-soft text-ink hover:-translate-y-0.5'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {errors.date ? (
+                <p id="date-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm font-bold text-terracotta-deep">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {errors.date}
+                </p>
+              ) : (
+                <p id="date-hint" className="mt-2 text-sm font-semibold text-muted">
+                  {formatLongDate(formData.date)}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="soft-card bg-surface-soft px-4 py-3 text-sm font-semibold text-muted">
-              Jumlah, kategori, dompet — tiga itu saja yang wajib.
-            </div>
+          <div className="sticky bottom-24 z-10 -mx-1 flex items-center justify-between gap-3 rounded-[20px] border border-line/70 bg-surface/90 px-4 py-3 backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <p className="min-w-0 text-sm font-semibold text-muted" aria-live="polite">
+              {parsedAmount > 0 ? (
+                <>
+                  <span className="block truncate font-bold tabular-nums text-ink">
+                    {formData.type === 'income' ? '+' : '−'}
+                    {formatCurrency(parsedAmount)}
+                  </span>
+                  <span className="block truncate">
+                    {missingFields.length > 0
+                      ? `Belum lengkap: ${missingFields.join(', ')}`
+                      : `${formData.category} · ${selectedAccount?.name ?? ''} · ${formData.description.trim()}`}
+                  </span>
+                </>
+              ) : (
+                missingFields.length > 0 ? `Belum lengkap: ${missingFields.join(', ')}` : 'Siap disimpan.'
+              )}
+            </p>
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`soft-button min-h-[44px] px-8 py-5 text-lg font-bold tracking-normal disabled:opacity-60 disabled:cursor-not-allowed ${
-                formData.type === 'income' ? 'bg-olive text-ink' : 'bg-terracotta text-white'
+              className={`soft-button min-h-[52px] shrink-0 px-7 py-3 text-base font-bold disabled:cursor-not-allowed disabled:opacity-60 focus-ring ${
+                formData.type === 'income' ? 'bg-olive text-onbright' : 'bg-terracotta text-onbright'
               }`}
             >
-              {isSubmitting ? 'Menyimpan...' : `Simpan ${formData.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}`}
+              {isSubmitting ? 'Menyimpan…' : `Simpan ${formData.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}`}
             </button>
           </div>
         </form>

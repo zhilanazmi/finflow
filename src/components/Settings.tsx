@@ -10,7 +10,7 @@ const Settings: React.FC = () => {
   const [newCategory, setNewCategory] = useState({
     name: '',
     icon: 'Tag',
-    color: '#4F7C82',
+    color: '#16C784',
     type: 'expense' as 'expense' | 'income',
   });
   const [showAddCategory, setShowAddCategory] = useState(false);
@@ -21,7 +21,7 @@ const Settings: React.FC = () => {
     color: string;
   } | null>(null);
 
-  const predefinedColors = ['#4F7C82', '#87986A', '#E9B44C', '#CB6D51', '#D9867C', '#7E8C65', '#B5835A', '#C8B79C', '#6D7D8C', '#A56B5F'];
+  const predefinedColors = ['#16C784', '#0B7A63', '#C6F24E', '#FF6B57', '#FF8A7A', '#1D7FA8', '#5F7A00', '#5F7A72', '#C93A72', '#B96A00'];
 
   if (loading) {
     return (
@@ -49,7 +49,7 @@ const Settings: React.FC = () => {
         },
         newCategory.type === 'income'
       );
-      setNewCategory({ name: '', icon: 'Tag', color: '#4F7C82', type: 'expense' });
+      setNewCategory({ name: '', icon: 'Tag', color: '#16C784', type: 'expense' });
       setShowAddCategory(false);
       showToast('Kategori berhasil ditambahkan!', 'success');
     } catch {

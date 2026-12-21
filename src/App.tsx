@@ -1,5 +1,7 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Menu, LogOut } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { pageVariants } from './lib/motion';
 import { useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AuthProvider } from './contexts/AuthContext';
@@ -15,6 +17,7 @@ import Toast from './components/Toast';
 import Auth from './components/Auth';
 import FloatingActionMenu from './components/FloatingActionMenu';
 import BottomNavigation from './components/BottomNavigation';
+import ThemeToggle from './components/ThemeToggle';
 import { useBudget } from './hooks/useBudget';
 import { useParallaxRoot } from './hooks/useParallax';
 import { initFinanceDataProvider } from './lib/financeDataProvider';
@@ -32,6 +35,13 @@ function AppContent() {
   const { user, loading, signOut } = useAuth();
   const budgetInstance = useBudget();
   const parallaxRootRef = useParallaxRoot<HTMLDivElement>();
+  const mainScrollRef = useRef<HTMLElement>(null);
+
+  // A new tab is a new screen: start at its top instead of inheriting the
+  // previous screen's scroll depth.
+  useEffect(() => {
+    mainScrollRef.current?.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     if (budgetInstance && !budgetInstance.loading) {
@@ -172,6 +182,7 @@ function AppContent() {
               </button>
               <h1 className="text-xl font-bold text-ink">FinFlow</h1>
               <div className="flex items-center gap-2">
+                <ThemeToggle />
                 <PWAInstallButton variant="header" />
                 <button
                   onClick={signOut}
@@ -184,10 +195,20 @@ function AppContent() {
             </div>
           </header>
 
-          <main data-app-scroll className="flex-1 overflow-y-auto">
+          <main ref={mainScrollRef} data-app-scroll className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto">
               <Suspense fallback={sectionLoader}>
-                <div className="slide-in">{renderContent()}</div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeTab}
+                    variants={pageVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                  >
+                    {renderContent()}
+                  </motion.div>
+                </AnimatePresence>
               </Suspense>
             </div>
           </main>
@@ -234,13 +255,15 @@ function AppContent() {
 
 function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </ToastProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

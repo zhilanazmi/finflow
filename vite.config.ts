@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'FinFlow - Personal Finance Manager',
         short_name: 'FinFlow',
         description: 'A beautiful and intuitive personal budgeting application for tracking income, expenses, and financial goals.',
-        theme_color: '#10B981',
-        background_color: '#ffffff',
+        theme_color: '#16C784',
+        background_color: '#F4FFF7',
         display: 'standalone',
         start_url: '/',
         icons: [

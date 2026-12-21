@@ -30,7 +30,7 @@ const AccountManager: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     type: 'other' as Account['type'],
-    color: '#4F7C82',
+    color: '#16C784',
     icon: 'Wallet',
     balance: '',
   });
@@ -45,7 +45,7 @@ const AccountManager: React.FC = () => {
     { value: 'other', label: 'Lainnya', icon: MoreHorizontal },
   ];
 
-  const predefinedColors = ['#4F7C82', '#87986A', '#E9B44C', '#CB6D51', '#D9867C', '#7E8C65', '#B5835A', '#C8B79C'];
+  const predefinedColors = ['#16C784', '#0B7A63', '#C6F24E', '#FF6B57', '#FF8A7A', '#1D7FA8', '#5F7A00', '#5F7A72'];
 
   const getIconComponent = (iconName: string) => {
     const icons: { [key: string]: any } = {
@@ -115,7 +115,7 @@ const AccountManager: React.FC = () => {
     setFormData({
       name: '',
       type: 'other',
-      color: '#4F7C82',
+      color: '#16C784',
       icon: 'Wallet',
       balance: '',
     });
@@ -343,10 +343,10 @@ const AccountManager: React.FC = () => {
             <div key={account.id} className="soft-panel bg-surface p-6 group fade-in" style={{ animationDelay: `${300 + index * 100}ms` }}>
               <div className="flex items-center justify-between mb-6 gap-3">
                 <div className="p-4 rounded-[18px] border border-line" style={{ backgroundColor: account.color }}>
-                  <IconComponent className="w-8 h-8 text-white" />
+                  <IconComponent className="w-8 h-8 text-onbright" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => setSelectedAccountDetails(account)} className="soft-button bg-mustard p-2 text-ink focus-ring" title="Lihat detail transaksi">
+                  <button onClick={() => setSelectedAccountDetails(account)} className="soft-button bg-mustard p-2 text-ink focus-ring" title="Lihat transaksi akun">
                     <Eye className="w-4 h-4" />
                   </button>
                   <button onClick={() => startEdit(account)} className="soft-button bg-teal-soft p-2 text-ink focus-ring" title="Edit akun">
@@ -409,7 +409,7 @@ const AccountManager: React.FC = () => {
             <div className="flex items-center justify-between p-6 border-b border-line bg-surface-soft">
               <div className="flex items-center space-x-4">
                 <div className="p-3 rounded-[18px] border border-line" style={{ backgroundColor: selectedAccountDetails.color }}>
-                  {React.createElement(getIconComponent(selectedAccountDetails.icon), { className: 'w-6 h-6 text-white' })}
+                  {React.createElement(getIconComponent(selectedAccountDetails.icon), { className: 'w-6 h-6 text-onbright' })}
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-ink">{selectedAccountDetails.name}</h3>

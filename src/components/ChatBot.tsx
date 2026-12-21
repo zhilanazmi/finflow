@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { popVariants, pressable } from '../lib/motion';
 import { Send, X, MessageCircle, Bot, RotateCcw } from 'lucide-react';
 import { getChatResponse } from '../lib/assistant';
 import { ChatMessage } from '../types';
@@ -10,7 +12,7 @@ interface ChatBotProps {
 
 const defaultBotMessage: ChatMessage = {
   id: '1',
-  text: 'Halo! Saya FinFlow Assistant. Tanyakan apa saja — soal fitur FinFlow, data keuangan Anda, atau topik lain.',
+  text: 'Halo! Saya FinFlow Assistant. Tanyakan apa saja, soal fitur FinFlow, data keuangan Anda, atau topik lain.',
   sender: 'bot',
   timestamp: new Date(),
 };
@@ -153,8 +155,13 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
 
   const renderChatWindow = () => {
     return (
-      <div
-        className={`${position === 'floating' ? 'fixed bottom-[12.5rem] lg:bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 animate-slide-up' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[55vh] sm:h-[560px] soft-panel bg-surface flex flex-col overflow-hidden`}
+      <motion.div
+        key="chat-window"
+        variants={popVariants}
+        initial="hidden"
+        animate="show"
+        exit="exit"
+        className={`${position === 'floating' ? 'fixed bottom-[12.5rem] lg:bottom-24 sm:absolute sm:bottom-20 right-0 sm:right-0 origin-bottom-right' : ''} w-[calc(100vw-32px)] sm:w-80 md:w-96 max-w-md h-[55vh] sm:h-[560px] soft-panel bg-surface flex flex-col overflow-hidden`}
       >
         <div className="bg-teal p-3 sm:p-4 flex items-center justify-between border-b border-line">
           <div className="flex items-center space-x-2 sm:space-x-3">
@@ -212,7 +219,7 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
               </div>
               <div className="bg-surface text-ink border border-line p-3 rounded-[18px] max-w-[85%] sm:max-w-[80%]">
                 <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-teal/30 border-t-[#4f7c82] rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-teal/30 border-t-[#16c784] rounded-full animate-spin"></div>
                   <p className="text-xs sm:text-sm text-muted font-semibold">Assistant sedang mengetik...</p>
                 </div>
               </div>
@@ -261,11 +268,11 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
             </button>
           </div>
           <div className="mt-2 flex justify-between items-center">
-            <p className="text-xs sm:text-xs text-muted font-semibold">Powered by Gemini AI</p>
+            <p className="text-xs sm:text-xs text-muted font-semibold">Jawaban AI bisa keliru, cek angka penting di laporan.</p>
             <button onClick={resetChat} className="text-xs sm:text-xs text-terracotta-deep hover:text-ink font-bold ">Reset Chat</button>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   };
 
@@ -273,10 +280,13 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
 
   return (
     <div className="fixed bottom-[8.25rem] right-[5.25rem] z-50 sm:right-24 lg:bottom-6">
-      <button
+      <motion.button
         onClick={toggleChat}
-        className={`flex items-center justify-center p-3 sm:p-4 rounded-full border border-line shadow-soft-sm transition-all duration-300 ${isOpen ? 'bg-terracotta' : 'bg-teal'}`}
+        whileTap={pressable.whileTap}
+        transition={pressable.transition}
+        className={`flex items-center justify-center p-3 sm:p-4 rounded-full border border-line shadow-soft-sm transition-colors duration-200 ${isOpen ? 'bg-terracotta' : 'bg-teal'}`}
         aria-label="Chat dengan Asisten AI"
+        aria-expanded={isOpen}
       >
         {isOpen ? (
           <X className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -286,9 +296,9 @@ const ChatBot: React.FC<ChatBotProps> = ({ position = 'floating', onClose }) => 
             <span className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-olive border border-line rounded-full animate-pulse"></span>
           </div>
         )}
-      </button>
+      </motion.button>
 
-      {isOpen && renderChatWindow()}
+      <AnimatePresence>{isOpen && renderChatWindow()}</AnimatePresence>
     </div>
   );
 };

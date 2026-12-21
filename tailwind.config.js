@@ -1,7 +1,8 @@
 /** @type {import('tailwindcss').Config} */
-// FinFlow design tokens: the original cream/mustard/olive/teal/terracotta
-// identity, expressed once here (values live as CSS variables in index.css
-// so dark mode only redefines the variables).
+// FinFlow design tokens: Mint Money identity (emerald primary, lime accent,
+// coral expense). Legacy names map to the new hues; semantic aliases below
+// are preferred for new code. Values live as CSS variables in index.css
+// so dark mode only redefines the variables.
 const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
 export default {
@@ -32,6 +33,15 @@ export default {
         'rose-soft': token('rose-soft'),
         'rose-deep': token('rose-deep'),
         'slate-soft': token('slate-soft'),
+        emerald: token('olive'),
+        'emerald-soft': token('olive-soft'),
+        'emerald-deep': token('olive-deep'),
+        lime: token('mustard'),
+        'lime-soft': token('mustard-soft'),
+        coral: token('terracotta'),
+        'coral-soft': token('terracotta-soft'),
+        'coral-deep': token('terracotta-deep'),
+        onbright: token('onbright'),
       },
       borderRadius: {
         card: '1.75rem',

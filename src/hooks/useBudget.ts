@@ -104,9 +104,9 @@ export const useBudget = () => {
     if (!user) return;
 
     const defaultAccounts = [
-      { name: 'Tunai', type: 'cash', color: '#10B981', icon: 'Banknote' },
-      { name: 'Bank Utama', type: 'bank', color: '#3B82F6', icon: 'Building2' },
-      { name: 'Dompet Digital', type: 'digital_wallet', color: '#8B5CF6', icon: 'Smartphone' },
+      { name: 'Tunai', type: 'cash', color: '#16C784', icon: 'Banknote' },
+      { name: 'Bank Utama', type: 'bank', color: '#0B7A63', icon: 'Building2' },
+      { name: 'Dompet Digital', type: 'digital_wallet', color: '#C6F24E', icon: 'Smartphone' },
     ];
 
     try {
