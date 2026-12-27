@@ -30,6 +30,14 @@
     --color-rose-soft: 255 238 234;
     --color-rose-deep: 201 58 46;
     --color-slate-soft: 95 122 114;    /* analytics/support, white text AA */
+    /* Dashboard summary panel: one flat deep-emerald block in both modes,
+       the single color focal point. On-panel text pairs measured AA on
+       #075e4b: on-panel 7.5:1, muted 5.7:1, lime income 6.0:1,
+       expense 4.7:1. */
+    --color-panel: 7 94 75;            /* #075e4b deep emerald */
+    --color-on-panel: 239 255 245;     /* #effff5 */
+    --color-on-panel-muted: 190 230 210; /* #bee6d2 */
+    --color-on-panel-expense: 255 184 168; /* #ffb8a8 light coral */
     --shadow-color: 8 61 42;
     --bg-gradient:
       radial-gradient(circle at top left, rgba(198, 242, 78, 0.20), transparent 34%),
@@ -61,6 +69,12 @@
     --color-rose-soft: 74 40 34;
     --color-rose-deep: 255 184 168;
     --color-slate-soft: 127 158 146;
+    /* Summary panel stays the same deep emerald as light mode so the
+       on-panel AA pairs hold unchanged against the dark page. */
+    --color-panel: 7 94 75;
+    --color-on-panel: 239 255 245;
+    --color-on-panel-muted: 190 230 210;
+    --color-on-panel-expense: 255 184 168;
     --shadow-color: 0 0 0;
     --bg-gradient:
       radial-gradient(circle at top left, rgba(198, 242, 78, 0.10), transparent 34%),

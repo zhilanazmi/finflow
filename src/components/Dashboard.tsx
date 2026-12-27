@@ -16,8 +16,9 @@ interface DashboardProps {
   onNavigate?: (tab: string) => void;
 }
 
-// Dashboard hierarchy, top to bottom: one summary panel (total balance,
-// this month's cashflow, the single primary action), then accounts, then
+// Dashboard hierarchy, top to bottom: one flat deep-emerald summary
+// panel (total balance, this month's cashflow, the single primary
+// action), then accounts, then
 // recent activity beside top categories. Secondary numbers live inside
 // the summary as plain rows instead of competing cards, so the balance
 // stays the one focal point on the screen.
@@ -192,14 +193,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </motion.section>
       )}
 
-      <motion.section variants={staggerItem} aria-label="Ringkasan saldo dan arus kas" className="soft-panel bg-surface p-5 sm:p-7">
+      <motion.section variants={staggerItem} aria-label="Ringkasan saldo dan arus kas" className="soft-panel border-panel bg-panel p-5 text-on-panel sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-bold text-muted">Total saldo</p>
-            <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight text-ink">
+            <p className="text-sm font-bold text-on-panel-muted">Total saldo</p>
+            <p className="mt-1 text-4xl sm:text-5xl font-bold tracking-tight text-on-panel">
               {money(totalBalance)}
             </p>
-            <p className="mt-2 text-sm font-semibold text-muted">
+            <p className="mt-2 text-sm font-semibold text-on-panel-muted">
               {accounts.length === 0
                 ? 'Belum ada dompet/rekening'
                 : `Dari ${accounts.length} dompet/rekening`}
@@ -209,7 +210,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             onClick={() => setIsBalanceVisible(!isBalanceVisible)}
             aria-pressed={!isBalanceVisible}
             aria-label={isBalanceVisible ? 'Sembunyikan saldo' : 'Tampilkan saldo'}
-            className="soft-button inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[14px] bg-surface-soft text-ink focus-ring"
+            className="soft-button inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[14px] border-on-panel/25 bg-on-panel/10 text-on-panel focus-ring [--tw-ring-color:rgb(var(--color-mustard))] [--tw-ring-offset-color:rgb(var(--color-panel))]"
           >
             {isBalanceVisible ? (
               <Eye className="w-5 h-5" aria-hidden="true" />
@@ -219,36 +220,36 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </button>
         </div>
 
-        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 lg:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-on-panel/20 pt-5 lg:grid-cols-4">
           <div>
-            <dt className="text-xs font-bold text-muted">Arus kas {monthLabel}</dt>
+            <dt className="text-xs font-bold text-on-panel-muted">Arus kas {monthLabel}</dt>
             <dd
               className={`mt-1 text-lg sm:text-xl font-bold ${
                 monthNet > 0
-                  ? 'text-olive-deep'
+                  ? 'text-lime'
                   : monthNet < 0
-                    ? 'text-terracotta-deep'
-                    : 'text-ink'
+                    ? 'text-on-panel-expense'
+                    : 'text-on-panel'
               }`}
             >
               {signedMoney(monthNet)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold text-muted">Pemasukan bulan ini</dt>
-            <dd className="mt-1 text-lg sm:text-xl font-bold text-olive-deep">
+            <dt className="text-xs font-bold text-on-panel-muted">Pemasukan bulan ini</dt>
+            <dd className="mt-1 text-lg sm:text-xl font-bold text-lime">
               {money(monthData.totalIncome)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold text-muted">Pengeluaran bulan ini</dt>
-            <dd className="mt-1 text-lg sm:text-xl font-bold text-terracotta-deep">
+            <dt className="text-xs font-bold text-on-panel-muted">Pengeluaran bulan ini</dt>
+            <dd className="mt-1 text-lg sm:text-xl font-bold text-on-panel-expense">
               {money(monthData.totalExpenses)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-bold text-muted">Pengeluaran hari ini</dt>
-            <dd className="mt-1 text-lg sm:text-xl font-bold text-ink">
+            <dt className="text-xs font-bold text-on-panel-muted">Pengeluaran hari ini</dt>
+            <dd className="mt-1 text-lg sm:text-xl font-bold text-on-panel">
               {money(todayData.totalExpenses)}
             </dd>
           </div>
@@ -257,7 +258,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {!isSetupIncomplete && (
           <button
             onClick={() => onNavigate?.('add')}
-            className="soft-button mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 bg-terracotta px-6 py-3 font-bold text-white focus-ring sm:w-auto"
+            className="soft-button mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-lime bg-lime px-6 py-3 font-bold text-onbright focus-ring [--tw-ring-color:rgb(var(--color-on-panel))] [--tw-ring-offset-color:rgb(var(--color-panel))] sm:w-auto"
           >
             <Plus className="w-5 h-5" aria-hidden="true" />
             Catat transaksi

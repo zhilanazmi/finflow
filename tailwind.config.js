@@ -42,6 +42,10 @@ export default {
         'coral-soft': token('terracotta-soft'),
         'coral-deep': token('terracotta-deep'),
         onbright: token('onbright'),
+        panel: token('panel'),
+        'on-panel': token('on-panel'),
+        'on-panel-muted': token('on-panel-muted'),
+        'on-panel-expense': token('on-panel-expense'),
       },
       borderRadius: {
         card: '1.75rem',
